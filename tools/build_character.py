@@ -3,7 +3,8 @@
 Features taken from the portfolio photo: off-centre parting with hair swept up and to the side, thick
 straight brows, almond eyes with dark brown irises, light moustache and chin stubble, warm skin tone.
 Every part is a signed distance field meshed with marching cubes, painted, skinned to a small
-skeleton and exported with six animation clips. The face is a drawn texture.
+skeleton and exported with six animation clips. The hair is built lock by lock as tapered blades that
+follow the skull, and the face is a drawn texture.
 
     pip install numpy scipy pillow scikit-image fast-simplification
     python tools/build_character.py
@@ -65,14 +66,14 @@ def rotx(p, c, a):
 # ---------------------------------------------------------------- body parts
 def head(p):
     m = mir(p)
-    d = ell(p, (0, 1.150, -.010), (.246, .232, .226))
-    d = su(d, ell(p, (0, 1.060, .030), (.196, .142, .180)), .07)          # cheeks
-    d = su(d, ell(p, (0, .966, .072), (.088, .050, .082)), .075)          # chin
-    d = su(d, ell(p, (0, 1.050, .218), (.017, .015, .020)), .022)         # nose
-    d = su(d, cone(p, (0, .800, -.010), (0, .95, -.010), .062, .062), .03)
-    e = ell(rotx(m, (.240, 1.085, -.010), -.15), (.244, 1.085, -.010), (.030, .055, .038))
-    e = ss(e, ell(m, (.268, 1.090, .002), (.018, .034, .022)), .012)
-    return su(d, e, .018)
+    d = ell(p, (0, 1.150, -.012), (.228, .228, .220))
+    d = su(d, ell(p, (0, 1.062, .030), (.188, .134, .172)), .06)          # cheeks
+    d = su(d, ell(p, (0, .958, .082), (.062, .042, .070)), .075)          # chin
+    d = su(d, ell(p, (0, 1.040, .206), (.011, .010, .014)), .018)         # nose
+    d = su(d, cone(p, (0, .800, -.010), (0, .95, -.010), .054, .054), .03)
+    e = ell(rotx(m, (.222, 1.075, -.012), -.15), (.226, 1.075, -.012), (.026, .050, .034))
+    e = ss(e, ell(m, (.248, 1.080, .000), (.016, .031, .020)), .010)
+    return su(d, e, .016)
 
 def hand(p):
     m = mir(p); at = lambda a, z, n=0: WRI + ARM * a + V(0, 0, 1) * z + np.cross(ARM, V(0, 0, 1)) * n
@@ -81,32 +82,49 @@ def hand(p):
     return su(d, cone(m, at(.024, .030), at(.056, .052, -.006), .0165, .0150), .012)
 
 def torso_sdf(p):
-    d = ell(p, (0, .700, 0), (.158, .150, .122))
-    d = su(d, ell(p, (0, .565, .002), (.168, .125, .136)), .08)
-    return su(d, cone(mir(p), (.02, .800, -.004), (.115, .782, -.004), .052, .062), .05)
+    d = ell(p, (0, .705, 0), (.142, .145, .108))
+    d = su(d, ell(p, (0, .565, .002), (.146, .125, .116)), .08)
+    return su(d, cone(mir(p), (.02, .800, -.004), (.112, .782, -.004), .050, .058), .05)
 def arm_sdf(p):
     m = mir(p); s = (m - SHO) @ ARM
-    d = su(cone(m, SHO, ELB, .064, .060), cone(m, ELB, WRI - ARM * .012, .060, .058), .02)
+    d = su(cone(m, SHO, ELB, .058, .055), cone(m, ELB, WRI - ARM * .012, .055, .056), .02)
     return d - .0040 * np.sin(s * 150 + 1) * sm(.06, .12, s) * (1 - sm(.19, .23, s))
 def hoodie(p):
     m = mir(p); y = p[..., 1]; d = su(torso_sdf(p), arm_sdf(p), .03)
     d = np.maximum(d, .462 - y)
-    hem = np.maximum(ell(p, (0, .500, .002), (.166, .20, .136)), np.abs(y - .470) - .022); d = su(d, hem, .008)
+    hem = np.maximum(ell(p, (0, .500, .002), (.146, .20, .116)), np.abs(y - .470) - .022); d = su(d, hem, .008)
     s = (m - SHO) @ ARM; w = L1 + L2
     d = su(np.maximum(d, s - w + .004), np.maximum(cone(m, WRI - ARM * .04, WRI, .050, .048), np.abs(s - w + .016) - .018), .008)
-    pk = np.maximum(torso_sdf(p) - .012, box(p, (0, .572, .15), (.088, .050, .10), .022)); d = su(d, pk, .004)
+    pk = np.maximum(torso_sdf(p) - .012, box(p, (0, .572, .13), (.080, .050, .10), .022)); d = su(d, pk, .004)
     d = ss(d, cone(p, (0, .815, 0), (0, .95, .01), .066, .082), .012)
     h = p - V(0, .858, -.012); hy = h[..., 1] + h[..., 2] * .30
     rad = np.sqrt((h[..., 0] / 1.12) ** 2 + h[..., 2] ** 2); fat = .026 + .016 * sm(.02, -.10, h[..., 2])
     d = su(d, np.sqrt((rad - .104) ** 2 + (hy * .9) ** 2) - fat, .018)
     return su(d, ell(rotx(p, (0, .80, -.13), .35), (0, .796, -.134), (.112, .078, .044)), .022)
 
+def _seam(p): return np.maximum(.026 - (mir(p) - SHO) @ ARM, arm_sdf(p) - torso_sdf(p) - .004)
+def sleeves(p): return np.maximum(hoodie(p) - .0012, _seam(p))
+def body(p): return np.maximum(hoodie(p), -_seam(p) - .010)
+def _phones(p):
+    """Headphones resting around the neck."""
+    m = mir(p); q = rotx(p, V(0, .872, 0), .20) - V(0, .872, 0)
+    tube = np.sqrt((np.sqrt((q[..., 0] / 1.10) ** 2 + (q[..., 2] / 1.10) ** 2) - .150) ** 2 + (q[..., 1] * .7) ** 2) - .0130
+    return m, np.maximum(tube, q[..., 2] - .100)
+CUP, CUPN = V(.112, .826, .126), V(.52, .10, .85) / np.linalg.norm(V(.52, .10, .85))
+def phones(p):
+    m, d = _phones(p); q = m - CUP; h = q @ CUPN; rad = np.linalg.norm(q - h[..., None] * CUPN, axis=-1)
+    cx, cz = rad - .037, np.abs(h) - .012; cup = np.hypot(np.maximum(cx, 0), np.maximum(cz, 0)) + np.minimum(np.maximum(cx, cz), 0) - .009; cup = su(cup, cone(m, CUP, CUP + CUPN * .010, .040, .036), .010)
+    return su(su(d, cone(m, (.134, .850, .092), CUP, .013, .016), .012), cup, .008)
+def phones_glow(p):
+    m = mir(p); q = m - CUP; h = q @ CUPN; rad = np.linalg.norm(q - h[..., None] * CUPN, axis=-1)
+    return np.maximum(np.abs(rad - .030) - .0052, np.maximum(phones(p) - .0035, .012 - h))
+
 def pants(p):
     m = mir(p); y = p[..., 1]
-    d = su(cone(m, HIP, KNE, .086, .074), cone(m, KNE, ANK + V(0, .045, 0), .074, .062), .03)
-    d = su(d, ell(p, (0, .465, 0), (.148, .070, .120)), .04) - .0045 * np.sin(y * 110 + m[..., 0] * 20) * sm(.12, .15, y) * (1 - sm(.24, .30, y))
+    d = su(cone(m, HIP, KNE, .074, .062), cone(m, KNE, ANK + V(0, .045, 0), .062, .052), .03)
+    d = su(d, ell(p, (0, .465, 0), (.130, .070, .104)), .04) - .0045 * np.sin(y * 110 + m[..., 0] * 20) * sm(.12, .15, y) * (1 - sm(.24, .30, y))
     d = np.maximum(d, .130 - y)
-    return np.maximum(su(d, np.maximum(cone(m, ANK, ANK + V(0, .1, 0), .058, .060), np.abs(y - .135) - .020), .006), y - .52)
+    return np.maximum(su(d, np.maximum(cone(m, ANK, ANK + V(0, .1, 0), .050, .052), np.abs(y - .135) - .020), .006), y - .52)
 
 FX = .092
 def shoe_upper(p):
@@ -124,52 +142,80 @@ def shoe_sole(p):
 def sole_glow(p):
     s = shoe_sole(p); return np.maximum(np.maximum(s - .0024, np.abs(p[..., 1] - .026) - .0062), -(s + .006))
 
-def _locks():
-    """Hand-placed locks: cubic curves with a fat middle and a pointed end."""
-    t = []
-    def lock(a, b, c, e, r, tip=.10, n=8):
-        a, b, c, e = V(*a), V(*b), V(*c), V(*e); u = np.linspace(0, 1, n + 1)
-        P = [a * (1 - x) ** 3 + 3 * b * x * (1 - x) ** 2 + 3 * c * x * x * (1 - x) + e * x ** 3 for x in u]
-        R = [r * max(tip, 1 - sm(.30, 1.05, np.array(x)) * (1 - tip)) for x in u]
-        t.append([(P[i], P[i + 1], R[i], R[i + 1]) for i in range(n)])
-    # fringe: starts at the parting on his left, rises, and sweeps across to his right temple
-    lock((.080, 1.257, .185), (.030, 1.347, .262), (-.110, 1.337, .250), (-.232, 1.167, .150), .044)
-    lock((.075, 1.320, .150), (.010, 1.430, .215), (-.150, 1.405, .195), (-.262, 1.200, .088), .050)
-    lock((.085, 1.240, .195), (.050, 1.297, .262), (-.040, 1.302, .268), (-.150, 1.204, .222), .032)
-    lock((.065, 1.355, .090), (-.02, 1.455, .130), (-.185, 1.410, .100), (-.276, 1.185, .020), .052)
-    lock((.060, 1.365, .020), (-.02, 1.455, .035), (-.190, 1.405, .000), (-.278, 1.165, -.050), .054)
-    # his left side of the parting: shorter, falls down and back
-    lock((.095, 1.262, .182), (.140, 1.337, .232), (.205, 1.282, .205), (.246, 1.142, .128), .038)
-    lock((.090, 1.325, .140), (.150, 1.405, .172), (.238, 1.345, .135), (.270, 1.172, .066), .044)
-    lock((.085, 1.350, .070), (.155, 1.420, .085), (.246, 1.355, .045), (.278, 1.160, -.015), .048)
-    # crown to the back
-    for i, x in enumerate((-.19, -.115, -.04, .04, .115, .19)):
-        k = 1 - (x / .30) ** 2
-        lock((x * .7, 1.335 + .035 * k, .02), (x, 1.400 + .03 * k, -.09), (x * 1.18, 1.320, -.238), (x * 1.22, 1.130 + .025 * (i % 2), -.246), .050, .2)
-    # over the top of the ears, then a short nape
+HC = V(0, 1.150, -.012); HR = V(.228, .228, .220)
+def hdir(az, el):
+    az, el = np.radians(az), np.radians(el); return np.array([np.sin(az) * np.cos(el), np.sin(el), np.cos(az) * np.cos(el)])
+def blade(ctrl, width, thick, seg=22, ring=14, root=.55, curl=0., shade=1.):
+    """One lock of hair. ctrl: four (azimuth, elevation, lift) points on the skull, blended as a cubic curve."""
+    u = np.linspace(0, 1, seg + 1)[:, None]; B = np.concatenate([(1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3], 1)
+    d = B @ np.array([hdir(a, e) for a, e, _ in ctrl]); d /= np.linalg.norm(d, axis=1, keepdims=True)
+    lift = B @ np.array([c[2] for c in ctrl]); rad = 1 / np.linalg.norm(d / HR, axis=1)
+    c = HC + d * (rad * (1 + lift))[:, None]
+    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True)
+    side = np.cross(t, d); side /= np.linalg.norm(side, axis=1, keepdims=True); up = np.cross(side, t)
+    x = u[:, 0]; w = width * (root + (1 - root) * sm(0, .38, x)) * (1 - np.clip((x - .42) / .58, 0, 1) ** 1.9); h = thick * (.75 + .25 * sm(0, .3, x)) * (1 - np.clip((x - .35) / .65, 0, 1) ** 2.2)
+    c = c + side * (curl * width * sm(.45, 1, x))[:, None]
+    P, C = [], []
+    for k in range(ring):
+        a = k / ring * 2 * np.pi; ca, sa = np.cos(a), np.sin(a)
+        top = max(sa, 0) ** .8 * (1 + .13 * np.cos(ca * 9.5)); low = min(sa, 0) * .45
+        P.append(c + side * (ca * w)[:, None] + up * ((top + low) * h - .35 * h * ca * ca)[:, None])
+        # dark in the grooves and at the roots, a soft sheen band where light catches the bend
+        sheen = np.exp(-((x - .40 - .05 * np.cos(ca * 9.5)) / .085) ** 2) * max(sa, 0) ** .6 * (.65 + .35 * np.cos(ca * 9.5))
+        base = (.50 + .50 * max(sa, 0)) * (.70 + .30 * x) * shade
+        C.append(hexc('1d1a20')[None] * base[:, None] + hexc('6a6c92')[None] * (.72 * sheen)[:, None] + hexc('3a2c2a')[None] * (.35 * sm(.6, 1, x) * max(sa, 0))[:, None])
+    P = np.stack(P, 1); n = P.shape[0]; P = P.reshape(-1, 3); C = np.stack(C, 1).reshape(-1, 3); I = []
+    for i in range(n - 1):
+        for k in range(ring):
+            a, b = i * ring + k, i * ring + (k + 1) % ring; I += [[a, b, a + ring], [b, b + ring, a + ring]]
+    I = np.array(I); fn = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); N = np.zeros_like(P)
+    for k in range(3): np.add.at(N, I[:, k], fn)
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    if ((P - np.repeat(c, ring, 0)) * N).sum() < 0: N = -N; I = I[:, ::-1]
+    return P, N, C, I
+def _hair():
+    L = []; add = lambda *a, **k: L.append(blade(*a, **k)); g = np.random.default_rng(4); j = lambda s: g.uniform(-s, s)
+    # nape: short, tips flick outwards
+    for i, az in enumerate(np.linspace(112, 248, 10)):
+        add([(az, 26, .04), (az, 4, .10), (az + j(4), -22, .08), (az + (az - 180) * .06 + j(4), -46 + 5 * (i % 2), .17)], .052, .026, shade=.8, seg=14, ring=10)
+    # back: long overlapping layers from the crown with uneven, slightly flicked tips
+    for n, top, tip, lift, off, W in ((13, 60, -30, .085, 0, .050), (13, 74, -14, .135, 7, .052), (11, 84, 8, .175, 3, .052), (7, 88, 34, .215, 14, .046)):
+        for i, az in enumerate(np.linspace(98 + off, 262 - off, n)):
+            q, w = az + j(5), j(9) + (6 if i % 2 else -5)
+            add([(q, top, lift * .7), (q, (top * 2 + tip) / 3, lift * 1.2), (q + w * .4, (top + tip * 2) / 3, lift * 1.15), (q + w, tip + j(9), lift * (1.15 + .35 * (i % 3 == 0)))], W * g.uniform(.85, 1.15), .030, shade=g.uniform(.88, 1.1), seg=15, ring=10)
+    # sides, over the top half of the ears
     for s in (1, -1):
-        lock((s * .238, 1.215, .095), (s * .256, 1.180, .092), (s * .252, 1.140, .080), (s * .236, 1.098, .082), .022)
-        lock((s * .246, 1.225, .020), (s * .274, 1.180, .012), (s * .276, 1.145, -.012), (s * .270, 1.108, -.052), .034)
-        lock((s * .238, 1.215, -.060), (s * .270, 1.150, -.080), (s * .254, 1.080, -.092), (s * .246, 1.022, -.078), .040)
-        lock((s * .190, 1.190, -.140), (s * .222, 1.120, -.165), (s * .194, 1.045, -.165), (s * .190, .988, -.142), .044)
-        lock((s * .110, 1.170, -.200), (s * .128, 1.090, -.228), (s * .108, 1.020, -.205), (s * .112, .962, -.170), .046)
-    lock((0, 1.170, -.210), (0, 1.090, -.245), (.008, 1.020, -.218), (-.008, .955, -.180), .046)
-    return t
-LOCKS = _locks()
-def hair(p):
-    m = mir(p); d = ell(p, (0, 1.166, -.028), (.254, .234, .238))
-    d = ss(d, ell(p, (.004, 1.045, .200), (.222, .205, .170)), .010)
-    d = ss(d, ell(m, (.275, 1.075, .010), (.055, .060, .062)), .012)
-    d = np.maximum(d, 1.000 - p[..., 1])
-    lo, hi = p.reshape(-1, 3).min(0), p.reshape(-1, 3).max(0)
-    for lock in LOCKS:
-        one = np.full(p.shape[:-1], 9., np.float32)
-        for a, b, ra, rb in lock:
-            r = max(ra, rb) + .05
-            if (np.maximum(a, b) + r < lo).any() or (np.minimum(a, b) - r > hi).any(): continue
-            one = np.minimum(one, cone(p, a, b, ra, rb))
-        d = su(d, one, .013)
-    return d
+        for az, tip, lift, W in ((63, 2, .055, .030), (76, -6, .075, .040), (92, -13, .100, .046), (108, -24, .115, .050)):
+            add([(s * (az + 2), 48, .06), (s * (az + 2), 30, lift * 1.4), (s * az, 10, lift * 1.3), (s * (az - 5), tip, lift)], W, .026, seg=15, ring=10)
+    # sweep from the parting on his left, over the top, to his right temple
+    add([(70, 78, 0.120), (-120, 86, 0.330), (-118, 48, 0.317), (-110, -4, 0.130)], .066, .038)
+    add([(56, 77, 0.120), (-90, 88, 0.370), (-106, 54, 0.343), (-100, -8, 0.120)], .058, .038)
+    add([(48, 74, 0.120), (-70, 88, 0.396), (-94, 54, 0.356), (-86, -4, 0.110)], .064, .040)
+    add([(38, 68, 0.120), (-34, 87, 0.436), (-80, 58, 0.396), (-73, -4, 0.120)], .064, .042)
+    add([(32, 61, 0.110), (-10, 80, 0.462), (-60, 57, 0.422), (-59, -2, 0.130)], .064, .042)
+    add([(28, 55, 0.100), (2, 70, 0.449), (-42, 54, 0.436), (-46, 3, 0.150)], .058, .040)
+    add([(25, 50, 0.090), (10, 63, 0.409), (-24, 50, 0.422), (-31, 5, 0.160)], .052, .038, curl=.25)
+    add([(23, 47, 0.070), (15, 57, 0.343), (-6, 45, 0.383), (-14, 8, 0.150)], .042, .032, curl=.45)
+    # his left of the parting: shorter, tucked back
+    add([(74, 78, 0.120), (100, 76, 0.304), (110, 48, 0.290), (110, -6, 0.120)], .062, .036)
+    add([(52, 74, 0.120), (78, 78, 0.343), (94, 52, 0.317), (92, -6, 0.110)], .060, .036)
+    add([(40, 67, 0.120), (60, 75, 0.370), (78, 53, 0.343), (77, -4, 0.110)], .058, .036)
+    add([(33, 59, 0.100), (46, 68, 0.370), (62, 49, 0.356), (62, 0, 0.130)], .054, .036)
+    add([(28, 51, 0.080), (36, 60, 0.330), (49, 44, 0.330), (49, 6, 0.150)], .044, .032, curl=-.25)
+    add([(26, 49, .08), (30, 58, .32), (35, 45, .36), (34, 11, .17)], .042, .032, curl=-.4)
+    add([(30, 55, .10), (42, 65, .36), (54, 48, .37), (43, 3, .16)], .046, .034)
+    # loose strands that break up the outline
+    for c, W in (([(30, 60, 0.160), (0, 82, 0.568), (-52, 64, 0.528), (-68, 14, 0.200)], 0.023), ([(40, 70, 0.160), (-60, 90, 0.502), (-94, 62, 0.462), (-104, 8, 0.200)], 0.026), ([(26, 50, 0.120), (6, 64, 0.515), (-24, 50, 0.502), (-37, 14, 0.200)], 0.019),
+                 ([(24, 48, 0.100), (18, 58, 0.396), (4, 44, 0.436), (0, 17, 0.190)], 0.019), ([(36, 64, 0.150), (54, 75, 0.462), (74, 54, 0.436), (72, 8, 0.190)], 0.023), ([(60, 78, 0.150), (96, 78, 0.422), (112, 54, 0.409), (120, 14, 0.240)], 0.026),
+                 ([(170, 82, 0.180), (190, 88, 0.436), (216, 66, 0.475), (232, 44, 0.400)], 0.025), ([(150, 80, 0.180), (138, 76, 0.422), (126, 56, 0.436), (116, 32, 0.340)], 0.022), ([(200, 84, 0.180), (180, 88, 0.449), (170, 66, 0.475), (158, 46, 0.380)], 0.022)):
+        add(c, W, .015, ring=8)
+    off = np.cumsum([0] + [len(l[0]) for l in L[:-1]])
+    return tuple(np.concatenate([l[i] for l in L]).astype(np.float32) for i in range(3)) + (np.concatenate([l[3] + o for l, o in zip(L, off)]).astype(np.uint32),)
+def scalp(p):
+    d = ell(p, (0, 1.153, -.018), (.236, .236, .230)); m = mir(p)
+    d = ss(d, ell(p, (.004, 1.046, .190), (.206, .272, .175)), .008)
+    d = ss(d, ell(m, (.250, 1.070, .012), (.050, .056, .060)), .010)
+    return np.maximum(d, 1.012 - p[..., 1] - .10 * p[..., 2])
 
 STROKES = [((-.050, .690), (-.084, .660)), ((-.084, .660), (-.050, .630)), ((.018, .700), (-.018, .620)), ((.050, .690), (.084, .660)), ((.084, .660), (.050, .630))]
 def logo(p):
@@ -184,7 +230,7 @@ def trims(p):
 
 # ---------------------------------------------------------------- colours (linear RGB) and face texture
 def hexc(h): c = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
-SKIN_HEX = 'd99f78'; SKIN = hexc(SKIN_HEX)
+SKIN_HEX = 'e2aa84'; SKIN = hexc(SKIN_HEX)
 TX, TY, TN = (-.27, .27), (.86, 1.40), 1024
 def face_texture():
     S = 4; n = TN * S; im = Image.new('RGB', (n, n), '#' + SKIN_HEX)
@@ -202,30 +248,33 @@ def face_texture():
         if blur: a = a.filter(ImageFilter.GaussianBlur(blur * K * f)).resize((n, n), Image.BICUBIC)
         im.paste(Image.new('RGB', (n, n), col), mask=a.point(lambda v: int(v * alpha)))
     for s in (1, -1):
-        layer('#c97a5c', .38, lambda poly, dot: dot(s * .128, 1.022, .036, .020), .014)                 # cheeks
-        layer('#a8663f', .30, lambda poly, dot: dot(s * .088, 1.098, .052, .026), .012)                 # eye sockets
-    layer('#5f3f2e', .42, lambda poly, dot: (dot(0, .958, .040, .016), dot(0, 1.012, .040, .007)), .009)     # stubble
-    layer('#3a251c', .50, lambda poly, dot: dot(0, .950, .022, .009), .006)
+        layer('#d9745c', .16, lambda poly, dot: dot(s * .124, 1.012, .032, .016), .013)                 # cheeks
+        layer('#b06a45', .26, lambda poly, dot: dot(s * .086, 1.082, .054, .028), .012)                 # eye sockets
+    layer('#6b4a3a', .27, lambda poly, dot: (dot(0, .952, .030, .011), dot(0, 1.004, .030, .005)), .008)     # light stubble
     for s in (1, -1):
         M = lambda pts: curve([(s * x, y) for x, y in pts])
-        top = [(.040, 1.076), (.052, 1.106), (.082, 1.124), (.114, 1.120), (.139, 1.098)]
-        low = [(.139, 1.098), (.128, 1.066), (.096, 1.050), (.062, 1.055), (.040, 1.076)]
-        eye = M(top) + M(low); mask = Image.new('L', (n, n), 0); ImageDraw.Draw(mask).polygon(eye, fill=255)
-        keep = im.copy()
-        layer('#fbf7f3', 1, lambda poly, dot: poly(eye))
-        layer('#a99a98', .55, lambda poly, dot: poly(M(top) + M([(.139, 1.086), (.112, 1.106), (.082, 1.110), (.054, 1.094), (.040, 1.070)])), .004)
-        cx, cy = s * .089, 1.086
-        for col, r in (('#1d0f0a', .0335), ('#4b2917', .0300), ('#2a150c', .0235), ('#0b0504', .0165)): layer(col, 1, lambda poly, dot: dot(cx, cy, r, r * 1.06))
-        layer('#9a5c34', .75, lambda poly, dot: dot(cx, cy - .018, .017, .008), .004)
+        top = [(.036, 1.052), (.047, 1.084), (.080, 1.100), (.116, 1.095), (.140, 1.072)]
+        low = [(.140, 1.072), (.131, 1.042), (.098, 1.022), (.060, 1.028), (.036, 1.052)]
+        eye = M(top) + M(low); mask = Image.new('L', (n, n), 0); ImageDraw.Draw(mask).polygon(eye, fill=255); keep = im.copy()
+        layer('#fdfaf7', 1, lambda poly, dot: poly(eye))
+        layer('#8d86a0', .55, lambda poly, dot: poly(M(top) + M([(.140, 1.062), (.114, 1.080), (.080, 1.084), (.050, 1.070), (.036, 1.046)])), .005)
+        cx, cy = s * .088, 1.062
+        for col, rx, ry in (('#1a0d0a', .0370, .0440), ('#4a2413', .0330, .0400), ('#6d3a1c', .0315, .0370)): layer(col, 1, lambda poly, dot: dot(cx, cy, rx, ry))
+        layer('#c77a3c', .95, lambda poly, dot: dot(cx, cy - .022, .0215, .0140), .006)                 # warm glow at the bottom of the iris
+        layer('#1c0d09', .85, lambda poly, dot: dot(cx, cy + .026, .034, .018), .006)                   # shade under the lid
+        layer('#0c0506', 1, lambda poly, dot: dot(cx, cy + .001, .0150, .0190))
         im.paste(keep, mask=mask.point(lambda v: 255 - v))
-        layer('#ffffff', 1, lambda poly, dot: (dot(cx + .0105, cy + .013, .0088, .0092), dot(cx - .011, cy - .011, .0040, .0042)))
-        layer('#1a0f0b', 1, lambda poly, dot: poly(M([(.036, 1.072), (.050, 1.108), (.082, 1.130), (.117, 1.126), (.149, 1.104)]) + M([(.149, 1.104), (.137, 1.103), (.113, 1.115), (.082, 1.119), (.054, 1.102), (.040, 1.076)])))
-        layer('#7a4730', .8, lambda poly, dot: poly(M([(.056, 1.127), (.084, 1.142), (.116, 1.139)]) + M([(.116, 1.1365), (.084, 1.1390), (.056, 1.1245)])))   # lid crease
-        layer('#8a5136', .7, lambda poly, dot: poly(M([(.064, 1.0515), (.096, 1.0455), (.126, 1.061)]) + M([(.126, 1.063), (.096, 1.0480), (.064, 1.0535)])))
-        layer('#17100d', 1, lambda poly, dot: poly(M([(.034, 1.168), (.070, 1.179), (.114, 1.183), (.158, 1.161)]) + M([(.158, 1.161), (.114, 1.164), (.070, 1.159), (.036, 1.151)])))   # brow
-    layer('#a8603f', .55, lambda poly, dot: dot(0, 1.031, .014, .004), .004)
-    layer('#7c3d30', 1, lambda poly, dot: poly(curve([(-.040, .996), (-.020, .9885), (0, .9865), (.022, .990), (.044, 1.000)]) + curve([(.044, 1.000), (.022, .9860), (0, .9820), (-.020, .9845), (-.040, .996)])))
-    layer('#c67762', .75, lambda poly, dot: dot(.001, .9755, .017, .0045), .003)
+        layer('#ffffff', 1, lambda poly, dot: (dot(cx - .0125, cy + .0125, .0105, .0118), dot(cx + .0135, cy - .0135, .0050, .0054)))
+        layer('#8fe9ff', .55, lambda poly, dot: dot(cx + .006, cy - .0275, .0085, .0034), .0015)
+        # upper lash line: thin at the inner corner, thick and winged outside
+        layer('#150c0d', 1, lambda poly, dot: poly(M([(.033, 1.054), (.046, 1.090), (.080, 1.1065), (.118, 1.1015), (.149, 1.076)]) + M([(.149, 1.076), (.136, 1.075), (.114, 1.0905), (.080, 1.0945), (.050, 1.080), (.0375, 1.053)])))
+        layer('#5a3021', .85, lambda poly, dot: poly(M([(.070, 1.0245), (.100, 1.0190), (.134, 1.045)]) + M([(.134, 1.048), (.100, 1.0220), (.070, 1.0262)])))
+        layer('#a5613f', .75, lambda poly, dot: poly(M([(.056, 1.108), (.084, 1.119), (.120, 1.114)]) + M([(.120, 1.1125), (.084, 1.1172), (.056, 1.1068)])))
+        layer('#19120f', 1, lambda poly, dot: poly(M([(.034, 1.150), (.074, 1.161), (.120, 1.164), (.163, 1.140)]) + M([(.163, 1.140), (.119, 1.1455), (.074, 1.1420), (.036, 1.1330)])))   # brow
+    layer('#b56a4a', .6, lambda poly, dot: dot(.002, 1.025, .009, .003), .003)
+    # half smile
+    layer('#6f3329', 1, lambda poly, dot: poly(curve([(-.030, .984), (-.012, .9785), (.010, .9790), (.032, .9875), (.041, .9950)]) + curve([(.041, .9950), (.034, .9845), (.011, .9745), (-.012, .9745), (-.030, .984)])))
+    layer('#c97a66', .7, lambda poly, dot: dot(.003, .9660, .013, .0036), .003)
     return np.asarray(im.resize((TN, TN), Image.LANCZOS))
 def paint_skin(p, n):
     m = mir(p); a = 1 - .40 * sm(.950, .890, p[:, 1]) * (p[:, 2] < .12)
@@ -234,18 +283,17 @@ def paint_skin(p, n):
 def paint_flat(h, ao=None):
     k = hexc(h); return lambda p, n: np.tile(k, (len(p), 1)) * (1 if ao is None else ao(p, n)[:, None])
 def ao_up(p, n): return .74 + .26 * (n[:, 1] * .5 + .5)
-def paint_hair(p, n):
-    k = .72 + .55 * np.clip(n[:, 1], 0, 1) + .25 * np.sin(p[:, 0] * 160 + p[:, 1] * 120 + p[:, 2] * 60) * .5
-    return np.tile(hexc('231a16'), (len(p), 1)) * k[:, None]
-
 PARTS = [
     ('skin_head', head, (-.31, .78, -.27), (.31, 1.42, .27), .0050, 7000, paint_skin, 3, 'head'),
     ('skin_hands', hand, (-.42, .44, -.09), (.42, .66, .12), .0040, 3000, lambda p, n: np.tile(SKIN * .97, (len(p), 1)) * ao_up(p, n)[:, None], 0, 'arm'),
-    ('hoodie', hoodie, (-.40, .42, -.24), (.40, .95, .20), .0052, 9000, paint_flat('20242f', ao_up), 0, 'torso'),
-    ('pants', pants, (-.23, .09, -.17), (.23, .54, .17), .0052, 4000, paint_flat('171a22', ao_up), 0, 'leg'),
-    ('shoes', shoe_upper, (-.18, .01, -.13), (.18, .20, .19), .0042, 4000, paint_flat('2b3140', ao_up), 0, 'foot'),
-    ('soles', shoe_sole, (-.18, -.01, -.13), (.18, .07, .18), .0042, 1600, paint_flat('d7dde8'), 0, 'foot'),
-    ('hair', hair, (-.37, .84, -.35), (.37, 1.52, .31), .0048, 15000, paint_hair, 1, 'head'),
+    ('hoodie', body, (-.30, .42, -.24), (.30, .95, .20), .0046, 9000, paint_flat('2a3146', ao_up), 0, 'torso'),
+    ('sleeves', sleeves, (-.40, .44, -.12), (.40, .86, .12), .0042, 7000, paint_flat('566690', ao_up), 0, 'torso'),
+    ('pants', pants, (-.23, .09, -.17), (.23, .54, .17), .0052, 4000, paint_flat('262d40', ao_up), 0, 'leg'),
+    ('shoes', shoe_upper, (-.18, .01, -.13), (.18, .20, .19), .0042, 4000, paint_flat('c3cce0', ao_up), 0, 'foot'),
+    ('soles', shoe_sole, (-.18, -.01, -.13), (.18, .07, .18), .0042, 1600, paint_flat('aeb9d0'), 0, 'foot'),
+    ('scalp', scalp, (-.27, .98, -.28), (.27, 1.42, .24), .0050, 2600, paint_flat('141217'), 1, 'head'),
+    ('phones', phones, (-.21, .74, -.20), (.21, .98, .20), .0029, 7000, paint_flat('c3cce0', ao_up), 0, 'neck'),
+    ('phones_glow', phones_glow, (-.18, .75, .06), (.18, .90, .20), .0026, 900, paint_flat('4fe9ff'), 2, 'neck'),
     ('logo', logo, (-.11, .60, -.20), (.11, .72, -.05), .0024, 1400, paint_flat('4fe9ff'), 2, 'torso'),
     ('trims', trims, (-.38, .48, -.10), (.38, .84, .18), .0032, 2400, paint_flat('4fe9ff'), 2, 'torso'),
     ('glow_soles', sole_glow, (-.18, .0, -.13), (.18, .05, .18), .0030, 1800, paint_flat('4fe9ff'), 2, 'foot'),
@@ -273,6 +321,7 @@ def weights(p, region):
         side('arm', w * (1 - e)); side('fore', w * e * (1 - h)); side('hand', w * h)
     if region == 'head':
         k = sm(.850, .915, y); W[:, BI['head']] = k; W[:, BI['neck']] = 1 - k
+    elif region == 'neck': W[:, BI['chest']] = 1
     elif region == 'arm': armchain(one)
     elif region == 'torso':
         s = (m - SHO) @ ARM; a = sm(-.030, .028, torso_sdf(p) - arm_sdf(p)) * sm(-.03, .045, s)
@@ -390,6 +439,8 @@ def main():
         idx, w = weights(v, region); c = np.asarray(paint(v, n), np.float32)
         groups[mat].append((v, n.astype(np.float32), c, idx, w, t.astype(np.uint32).ravel()))
         print(f'{name:11s} {full:7d} -> {len(t):6d} tris')
+    hv, hn, hc, hi = _hair(); hw = np.zeros((len(hv), 4), np.float32); hw[:, 0] = 1; hx = np.zeros((len(hv), 4), np.uint8); hx[:, 0] = BI['head']
+    groups[1].append((hv, hn, hc, hx, hw, hi.ravel())); print('hair', len(hi), 'tris')
     prims = []
     for mat, ps in groups.items():
         off = np.cumsum([0] + [len(p[0]) for p in ps[:-1]]); cat = lambda i: np.concatenate([p[i] for p in ps])

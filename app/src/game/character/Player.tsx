@@ -10,7 +10,7 @@ import { readMove } from '../controls/input';
 import { PLAZA_RADIUS, OVERLOOK, SPAWN, buildings, groundHeight, interactionPoint, resolveCollision, toWorld, type Vec2 } from '../world/layout';
 import { findPath } from '../world/navigation';
 
-export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb`;
+export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb?v=3`; // raise v when the model changes, to skip old caches
 const WALK = 3;
 const RUN = 8.2;
 type Clip = 'Idle' | 'Walk' | 'Run' | 'Turn' | 'Interact' | 'Wave';
@@ -38,7 +38,7 @@ export function Player({ quality }: { quality: Quality }) {
       m.frustumCulled = false;
       const mat = m.material as THREE.MeshStandardMaterial;
       if (mat.name === 'glow') mat.emissiveIntensity = 1.6;
-      if (mat.name === 'cloth') mat.color.setScalar(2.2);
+      if (mat.name === 'cloth') mat.color.setScalar(1.35);
       if (mat.name === 'hair') mat.color.setScalar(1.5);
       if (mat.map) mat.map.anisotropy = 8;
     });
