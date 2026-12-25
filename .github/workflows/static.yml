@@ -1,5 +1,5 @@
-# Deploy static content to GitHub Pages
-name: Deploy static content to Pages
+# Builds the site and publishes dist/ to GitHub Pages
+name: Build and deploy to Pages
 
 on:
   push:
@@ -22,35 +22,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Prepare site artifact
-        run: |
-          mkdir -p _site
-          rsync -a \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='.DS_Store' \
-            --exclude='README.md' \
-            --exclude='_site' \
-            --exclude='node_modules' \
-            --exclude='coverage' \
-            --exclude='tests' \
-            --exclude='package.json' \
-            --exclude='package-lock.json' \
-            --exclude='.gitignore' \
-            ./ _site/
-          touch _site/.nojekyll
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          path: '_site'
-
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

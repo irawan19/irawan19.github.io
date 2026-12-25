@@ -1,72 +1,70 @@
-# Irawan Agung Nugroho
+# IRAWAN | Interactive 3D Portfolio
 
-**Senior Engineer** — Cloud-native application development, backend & fullstack
+The portfolio of **Irawan Agung Nugroho**, Senior Engineer, as a small 3D city in the browser. Visitors walk an avatar between six buildings and open the profile, career, skills, projects, education and contact information. Everything can also be opened directly, without walking, and there is a full text version.
 
-Adaptable software engineer with a diverse background in IT and data analytics, now specializing in cloud-native application development. Skilled in **Go**, **PHP**, **Javascript**, **docker**, **AWS**, and **Kubernetes**, with a goal of leveraging technology to solve complex problems and drive organizational growth.
+Live: https://irawan19.github.io
 
----
+## Run it
 
-## Profile
+```bash
+npm ci
+npm run dev      # local development
+npm test         # content, collision and route tests
+npm run build    # type check and production build into dist/
+npm run preview  # serve dist/ locally
+```
 
-| | |
+Node 20.19 or newer. No backend, database or account is needed.
+
+## Deploy
+
+A push to `main` runs `.github/workflows/static.yml`: tests, build, then `dist/` goes to GitHub Pages. In the repository settings, Pages > Source must be **GitHub Actions**.
+
+## Edit the content
+
+All professional content is in `src/data`. The 3D world, the panels, the text version, the structured data and the static summary all read from there.
+
+| File | Content |
 |---|---|
-| **Name** | Irawan Agung Nugroho |
-| **Birthdate** | Magelang, 19 March 1990 |
-| **Experience** | 15+ years |
-| **Languages** | Indonesian, English |
+| `profile.ts` | Name, title, summary, specializations, strengths |
+| `experience.ts` | Employment. The years on the Career Tower come from here |
+| `skills.ts` | Skill groups. Project counts are calculated from the catalog |
+| `projects.ts` | Project catalog, categories, and the five featured display stations |
+| `education.ts`, `certifications.ts` | Qualifications |
+| `contacts.ts`, `services.ts` | Links and services |
 
----
+**Add a real screenshot:** put the image in `public/assets/img/projects/` and list its path in the project's `screenshots`. It replaces the drawn illustration.
 
-## Education
+**Replace the CV:** overwrite `public/assets/file/irawanagungnugroho.pdf`.
 
-- **Bachelor's degree, Information Technology** (2009–2012) — STMIK Amikom Yogyakarta (GPA: 3.33, KOMA)
-- **Front End Development Certification** (2017–Present) — freeCodeCamp
+Differences between the old website and the PDF CV are listed in [docs/CONTENT-REVIEW.md](docs/CONTENT-REVIEW.md).
 
----
+## How it is organised
 
-## Work Experience
+```
+src/
+  app/          start-up, hash links (/#/career, /#/projects/smartkantin), error fallback
+  data/         all professional content, typed
+  i18n/         interface text in English and Indonesian
+  stores/       shared state (Zustand)
+  game/
+    world/        layout, collision, terrain height, route finding
+    build/        geometry kit, materials, painted textures
+    buildings/    one file per building
+    environment/  terrain, sea, sky, trees, props, fountain
+    character/    avatar movement and animation
+    camera/       third-person camera
+    audio/        synthesised sound
+  ui/           start screen, HUD, panels, minimap, onboarding, text version
+tools/          generator for the avatar model
+```
 
-| Period | Role | Company |
-|--------|------|---------|
-| Nov 2025 – Present | Senior Engineer | Fourtrezz - Cybersecurity Services |
-| May 2022 – Sep 2025 | Supervisor of Software Engineer | SPE Solution |
-| Nov 2018 – May 2022 | Assistant Project Manager | Coding Collective |
-| Nov 2018 – Dec 2019 | Backend Developer | ShweTech |
-| Mar 2017 – Oct 2017 | Freelance IT Developer | Zuhaits Agrifintech |
-| Aug 2016 – Oct 2017 | Freelance IT Consultant | Jogja Mitra |
-| Apr 2013 – Aug 2016 | IT Programmer | Karoseri Trisakti |
-| Nov 2012 – Mar 2013 | IT Programmer | PT Arwana Citramulia Tbk |
+`game/world/layout.ts` is the only place where positions are defined. Rendering, collision, routes and the minimap all use it.
 
----
+## The avatar
 
-## Skills
+`tools/build_character.py` generates `public/assets/models/irawan.glb`: an original chibi character with features taken from the portfolio photo (parting, brows, eyes, light stubble, skin tone). Hair, face drawing and colours are plain values in the script. The commands are at the top of the file.
 
-- **Backend:** PHP, Laravel, Codeigniter, Go (Golang), Java, Visual Basic
-- **Frontend:** React, Next.js, HTML/CSS, JavaScript
-- **Mobile:** Android Native, React Native
-- **Databases:** PostgreSQL, MySQL, MongoDB, SQL Server
-- **Cloud & DevOps:** AWS, Docker, Kubernetes, CI/CD, Linux
+## Technology
 
----
-
-## Contact
-
-- **Email:** irawan_agungnugroho@yahoo.com  
-- **Phone:** +62 856 4316 7946  
-- **Address:** Jl. Cendrawasih 207, RT 9/RW 18, Griyo Rejo Indah, Sumberrejo, Mertoyudan, Magelang  
-
-**Social:** [LinkedIn](https://linkedin.com/in/irawanagungnugroho) · [Twitter](https://twitter.com/IrawanAgungN) · [Facebook](https://www.facebook.com/irawan.a.n) · [Instagram](https://www.instagram.com/irawanagungnugroho)
-
----
-
-## Portfolio (this site)
-
-Personal portfolio site with:
-
-- **Resume / CV** — In-page PDF preview and download ([assets/file/irawanagungnugroho.pdf](assets/file/irawanagungnugroho.pdf))
-- **Projects** — 41 projects from the CV, with filter (Web / Cloud / Mobile) and pagination (4 per page)
-- **Highlight project** — [Analisis Data Pemulihan Aset (Kejaksaan Agung)](https://analisis-arssys.kejaksaan.go.id/)
-
-Full CV in PDF: [irawanagungnugroho.pdf](irawanagungnugroho.pdf) (root) or [assets/file/irawanagungnugroho.pdf](assets/file/irawanagungnugroho.pdf).
-
-*Template: [SnapFolio](https://bootstrapmade.com/snapfolio-bootstrap-portfolio-template/) by BootstrapMade.com*
+React, TypeScript, Vite, Three.js, React Three Fiber, drei, Zustand, postprocessing. No downloaded 3D assets: buildings, terrain, textures and sound are generated in code.

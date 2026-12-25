@@ -1,36 +1,39 @@
 {
-  "name": "irawan19-portfolio",
-  "version": "1.0.0",
+  "name": "irawan-interactive-portfolio",
+  "version": "2.0.0",
   "private": true,
-  "description": "Personal portfolio site (static). Includes a Jest test suite for the first-party JavaScript modules.",
+  "type": "module",
+  "description": "IRAWAN - Interactive 3D Portfolio. A browser-based 3D career world built with React Three Fiber.",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
-    "test": "jest",
-    "test:coverage": "jest --coverage"
-  },
-  "devDependencies": {
-    "istanbul-lib-instrument": "6.0.3",
-    "jest": "29.7.0",
-    "jest-canvas-mock": "2.5.2",
-    "jest-environment-jsdom": "29.7.0"
-  },
-  "jest": {
-    "testEnvironment": "jsdom",
-    "testEnvironmentOptions": {
-      "pretendToBeVisual": true
-    },
-    "setupFiles": [
-      "jest-canvas-mock"
-    ],
-    "roots": [
-      "<rootDir>/tests"
-    ],
-    "collectCoverageFrom": [
-      "assets/js/**/*.js"
-    ],
-    "coverageDirectory": "coverage"
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "pdf-parse": "^2.4.5",
-    "sharp": "^0.35.3"
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,69 @@
+# Irawan Agung Nugroho
+
+> Official portfolio and professional profile of Irawan Agung Nugroho — Senior Engineer and FullStack Developer from Magelang, Indonesia, with 15+ years of experience in cloud-native application development.
+
+Irawan Agung Nugroho is a software engineer specializing in Go (Golang), PHP, Laravel, JavaScript, React, Next.js, Docker, AWS, Kubernetes, and PostgreSQL. He builds web applications, mobile apps, enterprise systems, and cloud infrastructure for government, enterprise, and startup clients.
+
+## Identity
+
+- Full name: Irawan Agung Nugroho
+- Job title: Senior Engineer
+- Current company: Fourtrezz - Cybersecurity Services (Nov 2025 – Present)
+- Location: Magelang, Central Java, Indonesia
+- Experience: 15+ years in software development
+- Education: Bachelor's degree, Information Technology, STMIK Amikom Yogyakarta (2009–2012, GPA: 3.33, KOMA); Front End Development Certification, freeCodeCamp (2017–Present)
+- Languages: Indonesian, English
+
+## Official Links
+
+- Portfolio (primary): https://irawan19.github.io/
+- LinkedIn: https://linkedin.com/in/irawanagungnugroho
+- GitHub: https://github.com/irawan19
+- GitLab: https://gitlab.com/irawan19
+- Twitter/X: https://twitter.com/IrawanAgungN
+- Facebook: https://www.facebook.com/irawan.a.n
+- Instagram: https://www.instagram.com/irawanagungnugroho
+
+## Contact
+
+- Email: irawan_agungnugroho@yahoo.com
+- Location: Magelang, Indonesia
+
+## Skills
+
+Backend: PHP, Laravel, CodeIgniter, Go (Golang), Java
+Frontend: React, Next.js, HTML/CSS, JavaScript
+Mobile: Android Native, React Native
+Databases: PostgreSQL, MySQL, MongoDB, SQL Server
+Cloud & DevOps: AWS, Docker, Kubernetes, CI/CD, Linux
+
+## Work Experience
+
+- Senior Engineer — Fourtrezz - Cybersecurity Services (Nov 2025 – Present)
+- Supervisor of Software Engineer — SPE Solution (May 2022 – Sep 2025)
+- Assistant Project Manager — Coding Collective (Nov 2018 – May 2022)
+- Backend Developer — ShweTech (Nov 2018 – Dec 2019)
+- Freelance IT Developer — Zuhaits Agrifintech (Mar 2017 – Oct 2017)
+- Freelance IT Consultant — Jogja Mitra (Aug 2016 – Oct 2017)
+- IT Programmer — Karoseri Trisakti (Apr 2013 – Aug 2016)
+- IT Programmer — PT Arwana Citramulia Tbk (Nov 2012 – Mar 2013)
+
+## Notable Projects (54 total)
+
+- Analisis Data Pemulihan Aset — Kejaksaan Agung RI (NextJS, Golang GIN, PostgreSQL)
+- ICP — BNPT (Go GIN, ReactJS, React Native)
+- Adhyaksapedia — Kejaksaan RI (Go GIN, ReactJS, PostgreSQL)
+- Peruri Digital Signing — PERURI (Laravel, PostgreSQL, Docker)
+- Smartkantin — Graha Yasa Selaras (Golang, Laravel, React Native)
+- Locate — Brickston Singapore (Bus route management)
+- CITRACKER — Agency for Integrated Care Singapore
+
+Full project list: https://irawan19.github.io/#/projects
+
+## Documents
+
+- CV / Resume (PDF): https://irawan19.github.io/assets/file/irawanagungnugroho.pdf
+
+## About This Site
+
+This is the official personal portfolio website of Irawan Agung Nugroho, hosted at https://irawan19.github.io/. It is an interactive 3D city with six destinations (Profile HQ, Career Tower, Skill Lab, Project Museum, Education Center, Contact Station) and a text version with the same content.
