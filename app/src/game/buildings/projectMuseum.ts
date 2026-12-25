@@ -19,13 +19,13 @@ export function projectMuseum(k: Kit): BuildingSpec {
     k.quad('glow', [hi, hi, lo, lo], [x0, 0.7, hd + 0.05], [x1, 0.7, hd + 0.05], [x1, 5.7, hd + 0.05], [x0, 5.7, hd + 0.05]);
     for (let i = 0; i < 3; i++) {
       const cx = x0 + 1.35 + i * 2.5;
-      k.quad('glow', rgb('#0a1226'), [cx - 0.85, 1.7, hd + 0.07], [cx + 0.85, 1.7, hd + 0.07], [cx + 0.85, 4, hd + 0.07], [cx - 0.85, 4, hd + 0.07]);
-      const c = rgb(['#39d6ff', '#a86bff', '#ffb45e'][i], 1.5);
+      k.quad('glow', rgb('#111111'), [cx - 0.85, 1.7, hd + 0.07], [cx + 0.85, 1.7, hd + 0.07], [cx + 0.85, 4, hd + 0.07], [cx - 0.85, 4, hd + 0.07]);
+      const c = rgb(['#ffe6c2', '#ffb25c', '#ffb45e'][i], 1.5);
       for (let b = 0; b < 4; b++) { const h = 0.3 + rnd() * 1.4; k.quad('glow', c, [cx - 0.65 + b * 0.35, 1.9, hd + 0.08], [cx - 0.42 + b * 0.35, 1.9, hd + 0.08], [cx - 0.42 + b * 0.35, 1.9 + h, hd + 0.08], [cx - 0.65 + b * 0.35, 1.9 + h, hd + 0.08]); }
     }
     for (let i = 0; i <= 5; i++) k.box('metal', C.metalDark, x0 + ((x1 - x0) * i) / 5, 0.5, hd + 0.25, 0.2, 5.5, 0.4);
     k.box('metal', C.metalDark, (x0 + x1) / 2, 4.55, hd + 0.2, x1 - x0, 0.14, 0.24);
-    k.quad('glass', rgb('#bfe6ff', 0.5), [x0, 0.6, hd + 0.42], [x1, 0.6, hd + 0.42], [x1, 5.8, hd + 0.42], [x0, 5.8, hd + 0.42]);
+    k.quad('glass', rgb('#e2ded7', 0.5), [x0, 0.6, hd + 0.42], [x1, 0.6, hd + 0.42], [x1, 5.8, hd + 0.42], [x0, 5.8, hd + 0.42]);
     k.light((x0 + x1) / 2, 2.4, hd + 2, [1, 0.6, 0.28], 8, 1.3);
   }
   k.windows(hw, 4, hw, -4, 1.4, 5.2, 4, 2, WARM_WINDOWS, { rnd, lit: 0.9, frame: C.metalDark });
@@ -57,7 +57,7 @@ export function projectMuseum(k: Kit): BuildingSpec {
         const [x, z] = museumStations[i];
         return {
           kind: { type: 'project' as const, title: p.title.replace(/\s+[-(].*$/, ''), kind: p.kind, client: p.client, stack: p.stack, seed: i + 3 },
-          color: i % 2 ? '#b98aff' : '#54dcff',
+          color: i % 2 ? '#ffb25c' : '#ffe6c2',
           size: [2.7, 2.7] as [number, number],
           pos: [x, 2.65, z] as [number, number, number],
           float: 0.1,

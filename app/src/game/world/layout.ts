@@ -312,8 +312,8 @@ export interface BakedLight { x: number; y: number; z: number; color: [number, n
 const WARM: [number, number, number] = [1, 0.56, 0.24];
 export const groundLights: BakedLight[] = [
   ...lamps.map((l) => ({ x: l.x + Math.sin(l.ry) * 0.7, y: l.y + 3.4, z: l.z + Math.cos(l.ry) * 0.7, color: WARM, radius: 7.5, power: 1.15 })),
-  { x: 0, y: 1.6, z: 0, color: [0.12, 0.62, 1], radius: 15, power: 1.7 },
-  ...buildings.map((b) => { const [x, z] = toWorld(b, 0, b.doorZ + 1.5); return { x, y: 3, z, color: (b.id === 'skills' ? [0.62, 0.3, 1] : b.id === 'contact' ? [0.65, 0.3, 1] : b.id === 'projects' || b.id === 'education' ? WARM : [0.2, 0.62, 1]) as [number, number, number], radius: 11, power: 1.5 }; }),
-  ...museumStations.map((s) => { const [x, z] = toWorld(getBuilding('projects'), s[0], s[1]); return { x, y: 1.6, z, color: [0.18, 0.7, 1] as [number, number, number], radius: 4.4, power: 1 }; }),
-  ...railing.filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, y: p.y + 0.9, z: p.z, color: [0.15, 0.66, 1] as [number, number, number], radius: 3.6, power: 0.8 })),
+  { x: 0, y: 1.6, z: 0, color: [1, 0.9, 0.76], radius: 15, power: 1.7 },
+  ...buildings.map((b) => { const [x, z] = toWorld(b, 0, b.doorZ + 1.5); return { x, y: 3, z, color: (b.id === 'skills' ? [1, 0.7, 0.36] : b.id === 'contact' ? [1, 0.7, 0.36] : b.id === 'projects' || b.id === 'education' ? WARM : [1, 0.9, 0.76]) as [number, number, number], radius: 11, power: 1.5 }; }),
+  ...museumStations.map((s) => { const [x, z] = toWorld(getBuilding('projects'), s[0], s[1]); return { x, y: 1.6, z, color: [1, 0.9, 0.76] as [number, number, number], radius: 4.4, power: 1 }; }),
+  ...railing.filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, y: p.y + 0.9, z: p.z, color: [1, 0.9, 0.76] as [number, number, number], radius: 3.6, power: 0.8 })),
 ];

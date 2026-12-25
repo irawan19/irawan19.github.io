@@ -1,4 +1,4 @@
-# IRAWAN | Interactive 3D Portfolio
+# Irawan | Portfolio
 
 The portfolio of **Irawan Agung Nugroho**, Senior Engineer, as a small 3D city in the browser. Visitors walk an avatar between six buildings and open the profile, career, skills, projects, education and contact information. Everything can also be opened directly, without walking, and there is a full text version.
 

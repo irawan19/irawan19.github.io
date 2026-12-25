@@ -10,7 +10,7 @@ import { readMove } from '../controls/input';
 import { PLAZA_RADIUS, OVERLOOK, SPAWN, buildings, groundHeight, interactionPoint, resolveCollision, toWorld, type Vec2 } from '../world/layout';
 import { findPath } from '../world/navigation';
 
-export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb?v=4`; // raise v when the model changes, to skip old caches
+export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb?v=5`; // raise v when the model changes, to skip old caches
 const WALK = 3;
 const RUN = 8.2;
 type Clip = 'Idle' | 'Walk' | 'Run' | 'Turn' | 'Interact' | 'Wave';

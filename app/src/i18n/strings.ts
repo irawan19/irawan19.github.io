@@ -2,7 +2,7 @@ import { useGame, type Lang } from '../stores/useGame';
 
 /** Interface text. Professional content itself lives in src/data and stays in its original English. */
 const en = {
-  subtitle: 'Interactive 3D Portfolio',
+  subtitle: 'Portfolio',
   welcome: 'Welcome!',
   intro: 'Senior engineer from Indonesia with 15+ years in software. Walk through the city to see my experience, skills and projects.',
   start: 'Start Journey',
@@ -78,7 +78,7 @@ const en = {
 type Strings = typeof en;
 
 const id: Strings = {
-  subtitle: 'Portofolio 3D Interaktif',
+  subtitle: 'Portfolio',
   welcome: 'Selamat datang!',
   intro: 'Senior engineer dari Indonesia dengan 15+ tahun di dunia software. Jelajahi kota ini untuk melihat pengalaman, keahlian, dan proyek saya.',
   start: 'Mulai Perjalanan',

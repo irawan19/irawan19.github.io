@@ -36,10 +36,10 @@ export function careerTower(k: Kit): BuildingSpec {
       k.strip(C.cyan, [s * (inner - 0.38), y0, hd + 0.82], [s * (inner - 0.38), y1 + 0.3, hd + 0.82], 0.1);
     }
     // light channel
-    const dim: [number, number, number] = [0.02, 0.16, 0.42];
-    const mid: [number, number, number] = [0.05, 0.34, 0.8];
+    const dim: [number, number, number] = [0.035, 0.025, 0.015];
+    const mid: [number, number, number] = [0.2, 0.13, 0.06];
     k.quad('glow', [mid, mid, dim, dim], [-inner + 0.35, y0, hd + 0.12], [inner - 0.35, y0, hd + 0.12], [inner - 0.35, y1 + 0.3, hd + 0.12], [-inner + 0.35, y1 + 0.3, hd + 0.12]);
-    k.light(0, (y0 + y1) / 2, hd + 3, [0.12, 0.5, 1], 9, 1.2);
+    k.light(0, (y0 + y1) / 2, hd + 3, [1, 0.9, 0.76], 9, 1.2);
   });
   // crown
   k.prism('stone', C.stone, cutRect(3.6, 3.1, 0.8), 40.4, 44);
@@ -60,11 +60,11 @@ export function careerTower(k: Kit): BuildingSpec {
       ...years.map((y, i) => {
         const h = 9 + (i * 28.5) / (years.length - 1);
         const z = h < 19.3 ? 5.9 : h < 31.2 ? 5.2 : 4.4;
-        return { kind: { type: 'years' as const, text: String(y) }, color: '#8fe9ff', size: [3.5, 1.5] as [number, number], pos: [0, h, z + 1.05] as [number, number, number], power: 2.4, base: 0, res: [256, 110] as [number, number] };
+        return { kind: { type: 'years' as const, text: String(y) }, color: '#ffe6c2', size: [3.5, 1.5] as [number, number], pos: [0, h, z + 1.05] as [number, number, number], power: 2.4, base: 0, res: [256, 110] as [number, number] };
       }),
-      { kind: { type: 'data', seed: 31 }, color: '#4fb0ff', size: [4.2, 2.8], pos: [0, 42.2, 3.3], power: 1.6, base: 0.14 },
-      { kind: { type: 'data', seed: 33, lines: experience.slice(0, 5).map((e) => e.company.split(' - ')[0]) }, color: '#5aa8ff', size: [2.6, 2.3], pos: [-6.6, 3.1, 9.6], ry: 0.4, float: 0.08, double: true, power: 1.5 },
-      { kind: { type: 'data', seed: 34, lines: experience.slice(0, 5).map((e) => e.period.split(' - ')[0]) }, color: '#5aa8ff', size: [2.6, 2.3], pos: [6.6, 3.1, 9.6], ry: -0.4, float: 0.08, double: true, power: 1.5 },
+      { kind: { type: 'data', seed: 31 }, color: '#ffe6c2', size: [4.2, 2.8], pos: [0, 42.2, 3.3], power: 1.6, base: 0.14 },
+      { kind: { type: 'data', seed: 33, lines: experience.slice(0, 5).map((e) => e.company.split(' - ')[0]) }, color: '#ffe6c2', size: [2.6, 2.3], pos: [-6.6, 3.1, 9.6], ry: 0.4, float: 0.08, double: true, power: 1.5 },
+      { kind: { type: 'data', seed: 34, lines: experience.slice(0, 5).map((e) => e.period.split(' - ')[0]) }, color: '#ffe6c2', size: [2.6, 2.3], pos: [6.6, 3.1, 9.6], ry: -0.4, float: 0.08, double: true, power: 1.5 },
     ],
   };
 }

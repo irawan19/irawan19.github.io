@@ -236,7 +236,7 @@ export function GroundCover({ quality }: { quality: Quality }) {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     return g;
   }, []);
-  const rockMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#565468', roughness: 0.95, flatShading: true }), []);
+  const rockMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#52514e', roughness: 0.95, flatShading: true }), []);
   const tuftMat = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide });
     m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', OUTWARD_NORMALS); };
@@ -252,7 +252,7 @@ export function GroundCover({ quality }: { quality: Quality }) {
     const rnd = seeded(6);
     tufts.forEach((t, i) => {
       const flower = rnd() < 0.05;
-      m.setColorAt(i, treeTint(t, flower ? new THREE.Color(rnd() < 0.5 ? '#9f7bff' : '#6fdcff') : new THREE.Color().setHSL(0.25 + rnd() * 0.08, 0.45, 0.24 + rnd() * 0.08)));
+      m.setColorAt(i, treeTint(t, flower ? new THREE.Color(rnd() < 0.5 ? '#ffb25c' : '#ffe6c2') : new THREE.Color().setHSL(0.25 + rnd() * 0.08, 0.45, 0.24 + rnd() * 0.08)));
     });
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [rocks, tufts]);

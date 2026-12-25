@@ -27,30 +27,30 @@ function drawBase(): HTMLCanvasElement {
     g.closePath();
   };
   const disc = (x: number, z: number, r: number, fill: string) => { g.fillStyle = fill; g.beginPath(); g.arc(px(x), px(z), r * K, 0, 7); g.fill(); };
-  g.shadowColor = '#39c9ff';
+  g.shadowColor = '#ffe6c2';
   g.shadowBlur = 14;
   island(0);
-  g.fillStyle = '#1b2b3f';
+  g.fillStyle = '#272625';
   g.fill();
   g.shadowBlur = 0;
-  g.strokeStyle = '#4fd8ff99';
+  g.strokeStyle = '#ffe6c299';
   g.lineWidth = 1.2;
   g.stroke();
   island(2.5);
-  g.fillStyle = '#1f3d36';
+  g.fillStyle = '#302f2d';
   g.fill();
-  for (const t of trees) disc(t.x, t.z, 1.15 * t.s, '#2f5b47');
+  for (const t of trees) disc(t.x, t.z, 1.15 * t.s, '#464543');
   g.lineCap = g.lineJoin = 'round';
-  g.strokeStyle = '#8f97b4';
+  g.strokeStyle = '#9c9994';
   for (const r of roads) { g.lineWidth = r.half * 2 * K; g.beginPath(); r.points.forEach((p) => g.lineTo(px(p[0]), px(p[1]))); g.stroke(); }
-  disc(0, 0, PLAZA_RADIUS, '#8f97b4');
-  disc(OVERLOOK.x, OVERLOOK.z, OVERLOOK.radius, '#8f97b4');
-  disc(0, 0, 3.6, '#39d4ff');
+  disc(0, 0, PLAZA_RADIUS, '#9c9994');
+  disc(OVERLOOK.x, OVERLOOK.z, OVERLOOK.radius, '#9c9994');
+  disc(0, 0, 3.6, '#ffe6c2');
   for (const b of buildings) {
     g.save();
     g.translate(px(b.x), px(b.z));
     g.rotate(-b.ry);
-    g.fillStyle = '#141b36';
+    g.fillStyle = '#1b1b1a';
     g.strokeStyle = getDestination(b.id).color;
     g.lineWidth = 1.4;
     for (const s of b.solids) { g.beginPath(); g.rect((s.x - s.hw) * K, (s.z - s.hd) * K, s.hw * 2 * K, s.hd * 2 * K); g.fill(); g.stroke(); }
@@ -99,8 +99,8 @@ export function Minimap() {
       g.save();
       g.rotate(-live.camYaw);
       const cone = g.createRadialGradient(0, 0, 0, 0, 0, 22);
-      cone.addColorStop(0, '#8fe9ff99');
-      cone.addColorStop(1, '#8fe9ff00');
+      cone.addColorStop(0, '#ffe6c299');
+      cone.addColorStop(1, '#ffe6c200');
       g.fillStyle = cone;
       g.beginPath();
       g.moveTo(0, 0);
@@ -110,7 +110,7 @@ export function Minimap() {
       g.rotate(Math.PI - live.heading);
       const s = 3.6 / Math.sqrt(zoom);
       g.fillStyle = '#fff';
-      g.strokeStyle = '#06142e';
+      g.strokeStyle = '#121212';
       g.lineWidth = 0.7;
       g.beginPath();
       g.moveTo(0, -s * 1.3);

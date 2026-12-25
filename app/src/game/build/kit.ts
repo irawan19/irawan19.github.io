@@ -162,7 +162,7 @@ export class Kit {
    * when seen from above with z pointing down.
    */
   windows(x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, cols: number, rows: number, palette: RGB[], o: { gap?: number; lit?: number; off?: RGB; out?: number; frame?: RGB; rnd: () => number }) {
-    const { gap = 0.22, lit = 0.8, off = rgb('#0d1424', 1), out = 0.05, frame, rnd } = o;
+    const { gap = 0.22, lit = 0.8, off = rgb('#131312', 1), out = 0.05, frame, rnd } = o;
     const len = Math.hypot(x1 - x0, z1 - z0);
     const ux = (x1 - x0) / len;
     const uz = (z1 - z0) / len;

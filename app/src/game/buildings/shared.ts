@@ -23,23 +23,23 @@ export interface Screen {
 export interface BuildingSpec { screens: Screen[] }
 
 export const C = {
-  stone: rgb('#6f7690'),
-  stoneDark: rgb('#474c66'),
-  stoneLight: rgb('#949ab4'),
-  slate: rgb('#343955'),
-  dark: rgb('#1e2238'),
-  metal: rgb('#59617f'),
-  metalDark: rgb('#2b304a'),
-  cyan: rgb('#2fd2ff', 2.6),
-  blue: rgb('#3b8dff', 2.6),
-  purple: rgb('#9a55ff', 2.8),
-  pink: rgb('#d667ff', 2.4),
+  stone: rgb('#555451'),
+  stoneDark: rgb('#343231'),
+  stoneLight: rgb('#6f6d6a'),
+  slate: rgb('#272625'),
+  dark: rgb('#181716'),
+  metal: rgb('#474543'),
+  metalDark: rgb('#21201f'),
+  cyan: rgb('#ffe6c2', 2.6),
+  blue: rgb('#ffe6c2', 2.6),
+  purple: rgb('#ffb25c', 2.8),
+  pink: rgb('#ffb25c', 2.4),
   warm: rgb('#ffae55', 2.2),
   red: rgb('#ff4a3a', 4),
 };
 export const WARM_WINDOWS: RGB[] = [rgb('#ffb45c', 1.7), rgb('#ffa03e', 1.5), rgb('#ffcf8a', 1.7)];
-export const COOL_WINDOWS: RGB[] = [rgb('#37b8ff', 1.5), rgb('#2f8cff', 1.4), rgb('#6fe3ff', 1.5)];
-export const PURPLE_WINDOWS: RGB[] = [rgb('#8f55ff', 1.7), rgb('#b06bff', 1.6), rgb('#5a6cff', 1.4)];
+export const COOL_WINDOWS: RGB[] = [rgb('#ffe6c2', 1.5), rgb('#ffe6c2', 1.4), rgb('#ffe6c2', 1.5)];
+export const PURPLE_WINDOWS: RGB[] = [rgb('#ffb25c', 1.7), rgb('#ffb25c', 1.6), rgb('#ffe6c2', 1.4)];
 
 /** Broad steps leading up to the door, sitting on the paving. */
 export function steps(k: Kit, z: number, w: number, n = 3, rise = 0.16, run = 0.5) {

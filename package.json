@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "IRAWAN - Interactive 3D Portfolio. A browser-based 3D career world built with React Three Fiber.",
+  "description": "Irawan - Portfolio. A browser-based 3D career world built with React Three Fiber.",
   "engines": {
     "node": ">=20.19"
   },

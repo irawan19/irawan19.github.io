@@ -74,7 +74,7 @@ export function Props({ quality }: { quality: Quality }) {
     k.prism('stone', C.stone, ngon(12, 1.9), 0.3, 0.85, { bevel: 0.1 });
     k.outline(C.cyan, ngon(12, 1.93), 0.62, 0.07);
     k.prism('metal', C.metal, ngon(8, 1.15), 0.85, 1.35, { top: 0.7 });
-    k.light(0, 2.4, 0, [0.12, 0.62, 1], 7, 1.6);
+    k.light(0, 2.4, 0, [1, 0.9, 0.76], 7, 1.6);
     // teleport pylons around the plaza
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
@@ -107,16 +107,16 @@ export function Fountain() {
   const crystal = useRef<THREE.Group>(null);
   const rings = useRef<(THREE.Mesh | null)[]>([]);
   const mat = useMemo(() => ({
-    column: mats.beamMaterial('#25a8ff', 0.85, 9),
-    inner: mats.beamMaterial('#8fe6ff', 1.1, 5),
-    ring: new THREE.MeshBasicMaterial({ color: new THREE.Color('#38d4ff').multiplyScalar(2.6) }),
-    crystal: new THREE.MeshStandardMaterial({ color: '#4fd8ff', emissive: '#22a6ff', emissiveIntensity: 1.7, roughness: 0.15, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.88 }),
+    column: mats.beamMaterial('#ffe6c2', 0.85, 9),
+    inner: mats.beamMaterial('#ffe6c2', 1.1, 5),
+    ring: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe6c2').multiplyScalar(2.6) }),
+    crystal: new THREE.MeshStandardMaterial({ color: '#ffe6c2', emissive: '#ffe6c2', emissiveIntensity: 1.7, roughness: 0.15, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.88 }),
     pool: new THREE.ShaderMaterial({
       uniforms: { uTime: mats.uTime },
       vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `varying vec2 vP; uniform float uTime; void main(){ float r = length(vP);
         float w = sin(r * 9.0 - uTime * 4.0) * 0.5 + 0.5; float c = sin(vP.x * 5.0 + uTime * 1.3 + sin(vP.y * 6.0 + uTime)) * 0.5 + 0.5;
-        vec3 col = mix(vec3(0.01,0.16,0.36), vec3(0.12,0.75,1.25), pow(w, 4.0) * 0.55 + pow(c, 6.0) * 0.4 + smoothstep(3.6, 1.6, r) * 0.45);
+        vec3 col = mix(vec3(0.136, 0.133, 0.129), vec3(1.25, 1.125, 0.95), pow(w, 4.0) * 0.55 + pow(c, 6.0) * 0.4 + smoothstep(3.6, 1.6, r) * 0.45);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -141,7 +141,7 @@ export function Fountain() {
       {[0, 1, 2].map((i) => <mesh key={i} ref={(m) => { rings.current[i] = m; }} material={mat.ring}><torusGeometry args={[1.75 - i * 0.18, 0.022, 6, 56]} /></mesh>)}
       <mesh material={mat.column} position={[0, 5.3, 0]}><cylinderGeometry args={[2.3, 1.6, 10, 40, 1, true]} /></mesh>
       <mesh material={mat.inner} position={[0, 7.4, 0]}><cylinderGeometry args={[0.55, 0.8, 14, 20, 1, true]} /></mesh>
-      <pointLight position={[0, 3.4, 0]} color="#35bfff" intensity={90} distance={26} decay={1.8} />
+      <pointLight position={[0, 3.4, 0]} color="#ffe6c2" intensity={90} distance={26} decay={1.8} />
     </group>
   );
 }
@@ -186,7 +186,7 @@ export function Waterfalls() {
           float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
           void main(){ float s = n(vec2(vUv.x * 14.0, vUv.y * 3.0 - uTime * 2.4)) * 0.6 + n(vec2(vUv.x * 30.0, vUv.y * 6.0 - uTime * 4.0)) * 0.4;
           float e = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(0.0, 0.12, vUv.y);
-          vec3 c = mix(vec3(0.10, 0.36, 0.70), vec3(0.75, 0.93, 1.15), smoothstep(0.35, 0.8, s + vUv.y * 0.15));
+          vec3 c = mix(vec3(0.7, 0.63, 0.532), vec3(0.927, 0.909, 0.882), smoothstep(0.35, 0.8, s + vUv.y * 0.15));
           gl_FragColor = vec4(c, e * (0.42 + s * 0.5));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -221,7 +221,7 @@ export function Motes({ count }: { count: number }) {
         vertexShader: `attribute vec2 seed; uniform float uTime; varying float vA; varying float vS; void main(){ vec3 p = position; float t = uTime * (0.25 + seed.x * 0.4) + seed.y * 40.0;
           p += vec3(sin(t) * 0.9, sin(t * 1.3) * 0.5, cos(t * 0.8) * 0.9); vec4 mv = modelViewMatrix * vec4(p, 1.0);
           vA = (0.35 + 0.65 * sin(t * 2.6)) * smoothstep(70.0, 20.0, -mv.z) * smoothstep(0.6, 3.0, -mv.z); vS = seed.x; gl_PointSize = min(9.0, (26.0 + 30.0 * seed.y) / -mv.z); gl_Position = projectionMatrix * mv; }`,
-        fragmentShader: `varying float vA; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5); vec3 c = vS < 0.55 ? vec3(0.25, 0.85, 1.4) : vS < 0.8 ? vec3(0.8, 0.45, 1.5) : vec3(1.5, 0.9, 0.35); gl_FragColor = vec4(c * smoothstep(0.5, 0.0, d) * max(vA, 0.0), 1.0); }`,
+        fragmentShader: `varying float vA; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5); vec3 c = vS < 0.55 ? vec3(1.4, 1.26, 1.064) : vS < 0.8 ? vec3(1.5, 1.05, 0.54) : vec3(1.5, 0.9, 0.35); gl_FragColor = vec4(c * smoothstep(0.5, 0.0, d) * max(vA, 0.0), 1.0); }`,
       }),
     };
   }, [count]);

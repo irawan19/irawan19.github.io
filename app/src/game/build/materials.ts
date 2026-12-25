@@ -101,7 +101,7 @@ export function nightEnvironment(gl: THREE.WebGLRenderer): THREE.Texture {
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying vec3 p; void main(){ vec3 c = mix(vec3(0.16,0.13,0.34), vec3(0.02,0.035,0.11), smoothstep(-0.05,0.55,p.y)); c = mix(vec3(0.02,0.03,0.06), c, smoothstep(-0.25,0.02,p.y)); gl_FragColor = vec4(c, 1.0); }',
+      fragmentShader: 'varying vec3 p; void main(){ vec3 c = mix(vec3(0.16, 0.157, 0.152), vec3(0.039, 0.038, 0.037), smoothstep(-0.05,0.55,p.y)); c = mix(vec3(0.03, 0.029, 0.028), c, smoothstep(-0.25,0.02,p.y)); gl_FragColor = vec4(c, 1.0); }',
     }),
   );
   s.add(sky);
@@ -111,10 +111,10 @@ export function nightEnvironment(gl: THREE.WebGLRenderer): THREE.Texture {
     m.lookAt(0, 0, 0);
     s.add(m);
   };
-  add('#38cfff', 5, -9, 2, -6, 1.2, 6);
-  add('#a05cff', 5, 9, 2, -5, 1.2, 6);
+  add('#ffe6c2', 5, -9, 2, -6, 1.2, 6);
+  add('#ffb25c', 5, 9, 2, -5, 1.2, 6);
   add('#ffb260', 4, 2, 0.4, 10, 9, 0.7);
-  add('#cfe0ff', 6, -5, 10, 6, 3, 3);
+  add('#e4e0d9', 6, -5, 10, 6, 3, 3);
   const g = new THREE.PMREMGenerator(gl);
   pmrem = g.fromScene(s, 0.03).texture;
   g.dispose();

@@ -57,7 +57,7 @@ export function pavingTile() {
   const n = 7;
   const { c, g } = canvas(s);
   const rnd = seeded(12);
-  g.fillStyle = '#2b2a33';
+  g.fillStyle = '#292827';
   g.fillRect(0, 0, s, s);
   const cell = s / n;
   const used = new Set<number>();
@@ -73,7 +73,7 @@ export function pavingTile() {
       const H = h * cell - 8;
       const l = 36 + rnd() * 12;
       const hue = 222 + rnd() * 30;
-      g.fillStyle = `hsl(${hue} 9% ${l}%)`;
+      g.fillStyle = `hsl(${hue} 2% ${l * 0.86}%)`;
       g.beginPath();
       g.roundRect(x, y, W, H, 9);
       g.fill();

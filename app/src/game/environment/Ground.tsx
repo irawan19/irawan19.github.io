@@ -37,15 +37,15 @@ vec2 puv = vWp.xz * 0.23;
 if (plaza < 12.2) { float a = atan(vWp.z, vWp.x) * 3.0 / 6.28318; puv = vec2(a * 2.0, plaza * 0.13); }
 vec3 pave = texture2D(tPave, puv).rgb;
 pave *= 0.86 + 0.28 * vn(vWp.xz * 0.3);
-if (plaza < 12.6) { float r1 = abs(plaza - 11.4), r2 = abs(plaza - 7.2); pave = mix(pave * 1.12, vec3(0.13, 0.13, 0.19), smoothstep(0.32, 0.26, min(r1, r2))); }
+if (plaza < 12.6) { float r1 = abs(plaza - 11.4), r2 = abs(plaza - 7.2); pave = mix(pave * 1.12, vec3(0.13, 0.128, 0.124), smoothstep(0.32, 0.26, min(r1, r2))); }
 float curb = smoothstep(0.16, 0.1, abs(d + 0.02)) * gPave + smoothstep(aa * 1.4, 0.0, abs(d));
 vec3 dirt = vec3(0.16, 0.12, 0.09) * (0.7 + 0.6 * vn(vWp.xz * 3.0));
 grass = mix(dirt, grass, smoothstep(0.0, 0.55, d + wob));
 vec3 col = mix(grass, pave, gPave);
-col = mix(col, vec3(0.33, 0.34, 0.4), clamp(curb, 0.0, 1.0) * 0.55);
+col = mix(col, vec3(0.325, 0.318, 0.309), clamp(curb, 0.0, 1.0) * 0.55);
 float slope = 1.0 - normalize(vWn).y;
 float rockN = vn(vWp.xz * 1.1 + vWp.y) * 0.5 + vn(vec2(vWp.x + vWp.z, vWp.y * 3.0) * 1.3) * 0.5;
-vec3 rock = mix(vec3(0.10, 0.095, 0.12), vec3(0.26, 0.24, 0.27), rockN) * (0.7 + 0.5 * smoothstep(-6.0, 1.0, vWp.y));
+vec3 rock = mix(vec3(0.094, 0.092, 0.089), vec3(0.235, 0.23, 0.224), rockN) * (0.7 + 0.5 * smoothstep(-6.0, 1.0, vWp.y));
 float rk = smoothstep(0.24, 0.42, slope + (rockN - 0.5) * 0.14) * (1.0 - gPave);
 col = mix(col, rock, rk);
 diffuseColor.rgb = col * mix(0.42, 1.0, sp.b);`)
@@ -53,9 +53,9 @@ diffuseColor.rgb = col * mix(0.42, 1.0, sp.b);`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 vec3 li = texture2D(tLight, wuv).rgb; li = li * li * 3.0;
 totalEmissiveRadiance += diffuseColor.rgb * li * 2.3;
-if (plaza < 12.6) { float ring = smoothstep(0.09, 0.03, min(abs(plaza - 11.4), abs(plaza - 7.2))); totalEmissiveRadiance += vec3(0.1, 0.75, 1.3) * ring; }
+if (plaza < 12.6) { float ring = smoothstep(0.09, 0.03, min(abs(plaza - 11.4), abs(plaza - 7.2))); totalEmissiveRadiance += vec3(1.3, 1.17, 0.988) * ring; }
 float pc = length(vWp.xz - vec2(0.0, 52.0));
-if (pc < 8.3) { float hx = smoothstep(0.08, 0.03, abs(pc - 5.4)) ; totalEmissiveRadiance += vec3(0.08, 0.6, 1.1) * hx; }`);
+if (pc < 8.3) { float hx = smoothstep(0.08, 0.03, abs(pc - 5.4)) ; totalEmissiveRadiance += vec3(1.1, 0.99, 0.836) * hx; }`);
     };
     return m;
   }, []);

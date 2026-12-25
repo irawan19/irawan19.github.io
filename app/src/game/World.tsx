@@ -30,7 +30,7 @@ function Moon({ quality }: { quality: Quality }) {
     l.target.updateMatrixWorld();
   });
   return (
-    <directionalLight key={quality} ref={ref} color="#b4c4ff" intensity={1.65} castShadow={shadow} shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]} shadow-bias={-0.0006} shadow-normalBias={0.06}>
+    <directionalLight key={quality} ref={ref} color="#ccc8c2" intensity={1.65} castShadow={shadow} shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]} shadow-bias={-0.0006} shadow-normalBias={0.06}>
       <orthographicCamera attach="shadow-camera" args={[-38, 38, 38, -38, 1, 150]} />
     </directionalLight>
   );
@@ -96,7 +96,7 @@ export default function World() {
       aria-label="3D city"
     >
       <fogExp2 attach="fog" args={[FOG.color, FOG.density]} />
-      <hemisphereLight color="#7686d8" groundColor="#2b2440" intensity={1.05} />
+      <hemisphereLight color="#d8c2a4" groundColor="#282726" intensity={1.05} />
       <Moon quality={quality} />
       <Setup />
       <ContextGuard />

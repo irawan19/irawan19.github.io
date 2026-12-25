@@ -1,7 +1,7 @@
 import type { Profile } from './types';
 
 export const profile: Profile = {
-  brand: 'IRAWAN',
+  brand: 'Irawan',
   fullName: 'Irawan Agung Nugroho',
   title: 'Senior Engineer & Full-Stack Developer',
   employer: 'Fourtrezz - Cybersecurity Services',

@@ -250,14 +250,14 @@ PARTS = [
     ('head', head, (-.36, .58, -.30), (.36, 1.29, .30), .0056, 8000, paint_skin, 3, 'head'),
     ('arms', hand, (-.32, .34, -.07), (.32, .64, .09), .0036, 5000, lambda p, n: np.tile(SKIN, (len(p), 1)) * ao_up(p, n)[:, None], 0, 'arm'),
     ('tee', tee, (-.24, .33, -.14), (.24, .70, .14), .0036, 9000, paint_flat('eef1f7', ao_up), 0, 'torso'),
-    ('jeans', pants, (-.17, .10, -.13), (.17, .42, .13), .0040, 5000, paint_flat('3f659c', ao_up), 0, 'leg'),
-    ('cuffs', cuffs, (-.16, .08, -.09), (.16, .16, .08), .0032, 2600, paint_flat('86a8d6', ao_up), 0, 'cuff'),
-    ('shoes', shoe_upper, (-.15, .01, -.11), (.15, .16, .15), .0034, 4500, paint_flat('2b3654', ao_up), 0, 'foot'),
+    ('jeans', pants, (-.17, .10, -.13), (.17, .42, .13), .0040, 5000, paint_flat('34363c', ao_up), 0, 'leg'),
+    ('cuffs', cuffs, (-.16, .08, -.09), (.16, .16, .08), .0032, 2600, paint_flat('8b8e95', ao_up), 0, 'cuff'),
+    ('shoes', shoe_upper, (-.15, .01, -.11), (.15, .16, .15), .0034, 4500, paint_flat('1d1e22', ao_up), 0, 'foot'),
     ('soles', shoe_sole, (-.15, -.01, -.11), (.15, .12, .15), .0034, 3200, paint_flat('f1f4fa', ao_up), 0, 'foot'),
     ('laces', laces, (-.12, .08, .0), (.12, .13, .08), .0020, 1500, paint_flat('f1f4fa'), 0, 'foot'),
     ('scalp', scalp, (-.33, .76, -.32), (.33, 1.30, .28), .0062, 3000, paint_flat('1f1714'), 1, 'head'),
-    ('logo', logo, (-.08, .44, -.14), (.08, .54, -.05), .0018, 1600, paint_flat('22c4ff'), 2, 'torso'),
-    ('glow_soles', sole_glow, (-.15, .0, -.11), (.15, .04, .15), .0026, 1800, paint_flat('4fe9ff'), 2, 'foot'),
+    ('logo', logo, (-.08, .44, -.14), (.08, .54, -.05), .0018, 1600, paint_flat('ffb454'), 2, 'torso'),
+    ('glow_soles', sole_glow, (-.15, .0, -.11), (.15, .04, .15), .0026, 1800, paint_flat('ffb454'), 2, 'foot'),
 ]
 
 def evalg(f, lo, hi, h):
@@ -448,7 +448,7 @@ def main():
     pbr = lambda r: {'baseColorFactor': [1, 1, 1, 1], 'metallicFactor': 0, 'roughnessFactor': r}
     gltf = {'asset': {'version': '2.0', 'generator': 'tools/build_character.py'}, 'scene': 0, 'scenes': [{'nodes': [len(BONES) + 1]}], 'nodes': nodes,
             'meshes': [{'name': 'Irawan', 'primitives': prims}],
-            'materials': [{'name': 'cloth', 'pbrMetallicRoughness': pbr(.72)}, {'name': 'hair', 'pbrMetallicRoughness': pbr(.74)}, {'name': 'glow', 'pbrMetallicRoughness': pbr(.5), 'emissiveFactor': [.08, .82, 1]},
+            'materials': [{'name': 'cloth', 'pbrMetallicRoughness': pbr(.72)}, {'name': 'hair', 'pbrMetallicRoughness': pbr(.74)}, {'name': 'glow', 'pbrMetallicRoughness': pbr(.5), 'emissiveFactor': [1, .58, .2]},
                           {'name': 'face', 'pbrMetallicRoughness': {**pbr(.55), 'baseColorTexture': {'index': 0}}}],
             'images': [{'mimeType': 'image/webp', 'bufferView': face_view}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}],
             'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': 0}}}], 'extensionsUsed': ['EXT_texture_webp'], 'extensionsRequired': ['EXT_texture_webp'],

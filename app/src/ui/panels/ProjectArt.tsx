@@ -1,7 +1,7 @@
 import type { Project, ProjectCategory } from '../../data/types';
 
 const HUE: Record<ProjectCategory, number> = {
-  Enterprise: 212, Government: 172, 'Web Application': 196, 'Mobile Application': 268, Dashboard: 238, 'API and Backend': 286, 'Cloud and Infrastructure': 205, Other: 32,
+  Enterprise: 38, Government: 32, 'Web Application': 34, 'Mobile Application': 22, Dashboard: 40, 'API and Backend': 28, 'Cloud and Infrastructure': 36, Other: 16,
 };
 const hash = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const rng = (seed: number) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -29,7 +29,7 @@ function Motif({ category, r, c }: { category: ProjectCategory; r: () => number;
         <g {...s}>
           {[0, 1].map((i) => (
             <g key={i} transform={`translate(${412 + i * 84} ${40 + i * 26}) rotate(${i ? 7 : -5})`}>
-              <rect width="86" height="164" rx="14" fill="#0a1230" />
+              <rect width="86" height="164" rx="14" fill="#131212" />
               <path d="M31 10h24" />
               {[0, 1, 2, 3].map((k) => <rect key={k} x="12" y={24 + k * 33} width={36 + r() * 26} height="22" rx="5" fill={c} fillOpacity={0.12 + r() * 0.3} stroke="none" />)}
             </g>
@@ -62,7 +62,7 @@ function Motif({ category, r, c }: { category: ProjectCategory; r: () => number;
       return (
         <g {...s}>
           {p.slice(1).map((q, i) => <path key={i} d={`M492 120 ${q[0]} ${q[1]} ${p[1 + ((i + 1) % 6)].join(' ')}`} strokeOpacity=".45" />)}
-          {p.map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r={i ? 9 + r() * 7 : 22} fill="#0a1230" />)}
+          {p.map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r={i ? 9 + r() * 7 : 22} fill="#131212" />)}
           <circle cx="492" cy="120" r="9" fill={c} />
         </g>
       );
@@ -78,7 +78,7 @@ function Motif({ category, r, c }: { category: ProjectCategory; r: () => number;
     default:
       return (
         <g {...s} transform="translate(384 38)">
-          <rect width="206" height="156" rx="9" fill="#0a1230" fillOpacity=".7" />
+          <rect width="206" height="156" rx="9" fill="#131212" fillOpacity=".7" />
           <path d="M0 26h206" />
           {[14, 26, 38].map((x) => <circle key={x} cx={x} cy="13" r="3" />)}
           <rect x="14" y="40" width="50" height="100" rx="4" fill={c} fillOpacity=".12" stroke="none" />
@@ -100,8 +100,8 @@ export function ProjectArt({ project: p, slide = 'cover' }: { project: Project; 
   return (
     <svg className="art" viewBox="0 0 640 400" role="img" aria-label={`${p.title}: ${p.kind}`} preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id={`g-${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={`hsl(${hue + 22} 60% 9%)`} /><stop offset="1" stopColor={`hsl(${hue} 62% 21%)`} /></linearGradient>
-        <radialGradient id={`h-${uid}`} cx=".78" cy=".3" r=".6"><stop offset="0" stopColor={`hsl(${hue} 90% 55%)`} stopOpacity=".42" /><stop offset="1" stopColor={`hsl(${hue} 90% 50%)`} stopOpacity="0" /></radialGradient>
+        <linearGradient id={`g-${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={`hsl(${hue} 6% 6%)`} /><stop offset="1" stopColor={`hsl(${hue} 9% 17%)`} /></linearGradient>
+        <radialGradient id={`h-${uid}`} cx=".78" cy=".3" r=".6"><stop offset="0" stopColor={`hsl(${hue} 90% 55%)`} stopOpacity=".20" /><stop offset="1" stopColor={`hsl(${hue} 90% 50%)`} stopOpacity="0" /></radialGradient>
         <pattern id={`p-${uid}`} width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#fff" strokeOpacity=".045" /></pattern>
       </defs>
       {['g', 'p', 'h'].map((k) => <rect key={k} width="640" height="400" fill={`url(#${k}-${uid})`} />)}
@@ -118,9 +118,9 @@ export function ProjectArt({ project: p, slide = 'cover' }: { project: Project; 
           {heading}
           {p.features.slice(0, 8).map((f, i) => (
             <g key={f} transform={`translate(${40 + (i % 2) * 284} ${88 + Math.floor(i / 2) * 72})`}>
-              <rect width="272" height="58" rx="6" fill="#050a1e" fillOpacity=".5" stroke={c} strokeOpacity=".45" />
+              <rect width="272" height="58" rx="6" fill="#0b0b0a" fillOpacity=".5" stroke={c} strokeOpacity=".45" />
               <rect width="4" height="58" fill={c} />
-              {lines(f, 32, 2).map((l, k, a) => <text key={k} x="20" y={(a.length > 1 ? 25 : 36) + k * 22} fill="#eaf4ff" fontSize="20" fontWeight="500" style={font}>{l}</text>)}
+              {lines(f, 32, 2).map((l, k, a) => <text key={k} x="20" y={(a.length > 1 ? 25 : 36) + k * 22} fill="#f8f3eb" fontSize="20" fontWeight="500" style={font}>{l}</text>)}
             </g>
           ))}
         </>
@@ -128,7 +128,7 @@ export function ProjectArt({ project: p, slide = 'cover' }: { project: Project; 
       {slide === 'stack' && (
         <>
           {heading}
-          <circle cx="320" cy="226" r="46" fill="#050a1e" stroke={c} strokeWidth="2.5" />
+          <circle cx="320" cy="226" r="46" fill="#0b0b0a" stroke={c} strokeWidth="2.5" />
           <text x="320" y="233" textAnchor="middle" fill="#fff" fontSize="22" fontWeight="700" style={font}>{p.title.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 3).map((w) => w[0]).join('').toUpperCase()}</text>
           {p.stack.slice(0, 10).map((s, i, a) => {
             const t = (i / a.length) * Math.PI * 2 - Math.PI / 2 + (a.length === 2 ? Math.PI / 2 : 0);
@@ -139,8 +139,8 @@ export function ProjectArt({ project: p, slide = 'cover' }: { project: Project; 
             return (
               <g key={s}>
                 <path d={`M${320 + Math.cos(t) * 48} ${226 + Math.sin(t) * 48}L${x} ${y}`} stroke={c} strokeOpacity=".4" />
-                <rect x={x - w / 2} y={y - 18} width={w} height="36" rx="6" fill="#081030" stroke={c} strokeOpacity=".7" />
-                <text x={x} y={y + 7} textAnchor="middle" fill="#eaf4ff" fontSize="20" fontWeight="600" style={font}>{label}</text>
+                <rect x={x - w / 2} y={y - 18} width={w} height="36" rx="6" fill="#111110" stroke={c} strokeOpacity=".7" />
+                <text x={x} y={y + 7} textAnchor="middle" fill="#f8f3eb" fontSize="20" fontWeight="600" style={font}>{label}</text>
               </g>
             );
           })}
