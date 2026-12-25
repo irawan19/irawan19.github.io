@@ -176,7 +176,7 @@ export function Trees({ quality }: { quality: Quality }) {
   }, []);
   const shrubRef = useRef<THREE.InstancedMesh>(null);
   const groups = useMemo(() => [0, 1, 2].map((k) => items.filter((_, i) => i % 3 === k)), [items]);
-  const crowns = useMemo(() => [11, 23, 37].map((s) => crownGeometry(quality === 'low' ? 0 : quality === 'medium' ? 430 : 680, s)), [quality]);
+  const crowns = useMemo(() => [11, 23, 37].map((s) => crownGeometry(quality === 'low' ? 190 : quality === 'medium' ? 430 : 680, s)), [quality]);
   useEffect(() => () => crowns.forEach((c) => c.dispose()), [crowns]);
   const trunk = useMemo(trunkGeometry, []);
   const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4a3527', roughness: 1 }), []);

@@ -61,7 +61,7 @@ app/src/
     environment/  terrain, sea, sky, trees, props, fountain
     character/    avatar movement and animation
     camera/       third-person camera
-    audio/        synthesised sound
+    audio/        music, ambience and effects
   ui/           start screen, HUD, panels, minimap, onboarding, text version
 tools/          generator for the avatar model
 ```
@@ -70,8 +70,13 @@ tools/          generator for the avatar model
 
 ## The avatar
 
-`tools/build_character.py` generates `app/public/assets/models/irawan.glb`: an original chibi character with features taken from the portfolio photo (parting, brows, eyes, light stubble, skin tone). Hair, face drawing and colours are plain values in the script. The commands are at the top of the file.
+`tools/bake_avatar.py` textures the sculpt in `tools/avatar/` and `tools/build_character.py` rigs and animates it into `app/public/assets/models/irawan.glb`: an original chibi engineer with goggles, headset and a black tech jacket. The commands are at the top of the second file.
 
 ## Technology
 
-React, TypeScript, Vite, Three.js, React Three Fiber, drei, Zustand, postprocessing. No downloaded 3D assets: buildings, terrain, textures and sound are generated in code.
+React, TypeScript, Vite, Three.js, React Three Fiber, drei, Zustand, postprocessing. Buildings, terrain, textures and sound effects are generated in code; see Credits for the avatar and music.
+
+## Credits
+
+- Avatar sculpt: generated from an original concept image with [TripoSG](https://github.com/VAST-AI-Research/TripoSG) (MIT), then cleaned, textured, rigged and animated by the scripts in `tools/`.
+- Music: "Chill lofi inspired" by omfgdude, loop edit by qubodup, [CC0 on OpenGameArt](https://opengameart.org/content/chill-lofi-inspired-loop-edit).

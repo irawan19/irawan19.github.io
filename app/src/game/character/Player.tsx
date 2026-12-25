@@ -10,7 +10,7 @@ import { readMove } from '../controls/input';
 import { PLAZA_RADIUS, OVERLOOK, SPAWN, buildings, groundHeight, interactionPoint, resolveCollision, toWorld, type Vec2 } from '../world/layout';
 import { findPath } from '../world/navigation';
 
-export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb?v=5`; // raise v when the model changes, to skip old caches
+export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb?v=6`; // raise v when the model changes, to skip old caches
 const WALK = 3;
 const RUN = 8.2;
 type Clip = 'Idle' | 'Walk' | 'Run' | 'Turn' | 'Interact' | 'Wave';
@@ -37,16 +37,8 @@ export function Player({ quality }: { quality: Quality }) {
       m.receiveShadow = false;
       m.frustumCulled = false;
       const mat = m.material as THREE.MeshStandardMaterial;
-      if (mat.name === 'glow') mat.emissiveIntensity = 1.6;
-      if (mat.name === 'cloth') mat.color.setScalar(1.02);
-      if (mat.name === 'hair') mat.color.setScalar(1.25);
-      if (mat.map) {
-        // soft self-light, so that the skin keeps its warmth in the night scene
-        mat.map.anisotropy = 8;
-        mat.emissiveMap = mat.map;
-        mat.emissive.set('#ffffff');
-        mat.emissiveIntensity = 0.12;
-      }
+      if (mat.map) mat.map.anisotropy = 8;
+      mat.emissiveIntensity = 1.9; // holds the light strips and a faint self-light for the night scene
     });
   }, [gltf, quality]);
 
@@ -208,7 +200,7 @@ export function Player({ quality }: { quality: Quality }) {
 
   return (
     <group ref={root}>
-      <primitive object={gltf.scene} scale={1.32} />
+      <primitive object={gltf.scene} scale={1.5} />
       <pointLight position={[0.5, 2.3, 1.7]} color="#ffe2c4" intensity={quality === 'low' ? 8 : 6.5} distance={5} decay={1.7} />
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, 0]} renderOrder={1}>
         <planeGeometry args={[1.3, 1.3]} />
