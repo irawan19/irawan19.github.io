@@ -1,8 +1,8 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
-import { setSound, sfx } from '../game/audio/audio';
+import { setSound, sfx, watchSound } from '../game/audio/audio';
 import { clearInput, input, isMoveKey } from '../game/controls/input';
 import { useT } from '../i18n/strings';
-import { useGame } from '../stores/useGame';
+import { store, useGame } from '../stores/useGame';
 import { ClassicView } from '../ui/ClassicView';
 import { Loading } from '../ui/main-menu/Loading';
 import { MainMenu } from '../ui/main-menu/MainMenu';
@@ -84,9 +84,11 @@ function useControls(area: React.RefObject<HTMLDivElement | null>) {
     const unsub = useGame.subscribe((s, p) => {
       if ((s.panel && !p.panel) || s.settingsOpen !== p.settingsOpen || s.phase !== p.phase) clearInput();
       if (s.nearby && s.nearby !== p.nearby) sfx.near();
-      if (s.sound !== p.sound) setSound(s.sound);
+      if (s.sound !== p.sound) { store.set('sound', s.sound ? '1' : '0'); setSound(s.sound); }
     });
+    const unwatch = watchSound(useGame.getState().sound);
     return () => {
+      unwatch();
       el.removeEventListener('pointerdown', down);
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);

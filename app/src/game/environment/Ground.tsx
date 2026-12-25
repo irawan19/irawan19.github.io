@@ -53,9 +53,9 @@ diffuseColor.rgb = col * mix(0.42, 1.0, sp.b);`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 vec3 li = texture2D(tLight, wuv).rgb; li = li * li * 3.0;
 totalEmissiveRadiance += diffuseColor.rgb * li * 2.3;
-if (plaza < 12.6) { float ring = smoothstep(0.09, 0.03, min(abs(plaza - 11.4), abs(plaza - 7.2))); totalEmissiveRadiance += vec3(1.3, 1.17, 0.988) * ring; }
+if (plaza < 12.6) { float ring = smoothstep(0.09, 0.03, min(abs(plaza - 11.4), abs(plaza - 7.2))); totalEmissiveRadiance += vec3(0.1, 0.75, 1.3) * ring; }
 float pc = length(vWp.xz - vec2(0.0, 52.0));
-if (pc < 8.3) { float hx = smoothstep(0.08, 0.03, abs(pc - 5.4)) ; totalEmissiveRadiance += vec3(1.1, 0.99, 0.836) * hx; }`);
+if (pc < 8.3) { float hx = smoothstep(0.08, 0.03, abs(pc - 5.4)) ; totalEmissiveRadiance += vec3(0.08, 0.6, 1.1) * hx; }`);
     };
     return m;
   }, []);

@@ -49,19 +49,19 @@ export function contactStation(k: Kit): BuildingSpec {
   antenna(k, -3, 22, 2.4, 5);
   antenna(k, 3.1, 22, -2.2, 4.2);
   steps(k, 7, 4.4);
-  portal(k, 6, 3, 3.5, C.pink, rgb('#ffb25c', 2.2));
+  portal(k, 6, 3, 3.5, C.pink, rgb('#a45bff', 2.2));
   // contact terminals
   for (const s of [-1, 1]) {
     k.prism('metal', C.metalDark, cutRect(0.5, 0.32, 0.12).map(([a, b]) => [a + s * 4, b + 9]), 0, 1.15, { bevel: 0.05 });
     k.strip(C.pink, [s * 4 - 0.42, 0.18, 9.34], [s * 4 + 0.42, 0.18, 9.34], 0.06);
   }
-  k.light(0, 13, 7, [1, 0.7, 0.36], 13, 1.3);
+  k.light(0, 13, 7, [0.6, 0.28, 1], 13, 1.3);
   return {
     screens: [
-      { kind: { type: 'mail', text: 'CONTACT' }, color: '#ffb25c', size: [4.8, 5.2], pos: [0, 14.6, 4.06], power: 1.6, base: 0.14, res: [512, 555] },
-      { kind: { type: 'data', seed: 61 }, color: '#ffe6c2', size: [4.8, 3], pos: [0, 10.3, 4.06], power: 1.2, res: [512, 320] },
-      { kind: { type: 'data', seed: 62, lines: ['Email', 'LinkedIn'] }, color: '#ffb25c', size: [1.7, 1.2], pos: [-4, 2, 9], ry: 0.25, float: 0.05, double: true, power: 1.5, res: [256, 180] },
-      { kind: { type: 'data', seed: 63, lines: ['GitHub', 'GitLab'] }, color: '#ffb25c', size: [1.7, 1.2], pos: [4, 2, 9], ry: -0.25, float: 0.05, double: true, power: 1.5, res: [256, 180] },
+      { kind: { type: 'mail', text: 'CONTACT' }, color: '#b77bff', size: [4.8, 5.2], pos: [0, 14.6, 4.06], power: 1.6, base: 0.14, res: [512, 555] },
+      { kind: { type: 'data', seed: 61 }, color: '#5ab8ff', size: [4.8, 3], pos: [0, 10.3, 4.06], power: 1.2, res: [512, 320] },
+      { kind: { type: 'data', seed: 62, lines: ['Email', 'LinkedIn'] }, color: '#c78bff', size: [1.7, 1.2], pos: [-4, 2, 9], ry: 0.25, float: 0.05, double: true, power: 1.5, res: [256, 180] },
+      { kind: { type: 'data', seed: 63, lines: ['GitHub', 'GitLab'] }, color: '#c78bff', size: [1.7, 1.2], pos: [4, 2, 9], ry: -0.25, float: 0.05, double: true, power: 1.5, res: [256, 180] },
     ],
   };
 }

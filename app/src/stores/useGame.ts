@@ -7,7 +7,7 @@ export type Lang = 'en' | 'id';
 /** What to do when an automatic walk ends. */
 export interface WalkTarget { x: number; z: number; id?: DestinationId; open: boolean; key: number }
 
-const store = {
+export const store = {
   get: (k: string) => { try { return localStorage.getItem(`irawan.${k}`); } catch { return null; } },
   set: (k: string, v: string) => { try { localStorage.setItem(`irawan.${k}`, v); } catch { /* storage unavailable */ } },
 };
@@ -81,7 +81,7 @@ export const useGame = create<GameState>()((set, get) => ({
   progressLabel: 'engine',
   quality: savedQuality ?? detectQuality(),
   autoQuality: !savedQuality,
-  sound: false,
+  sound: store.get('sound') !== '0',
   lang: savedLang ?? (navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en'),
   reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
   interactKey: 0,

@@ -5,6 +5,7 @@ import { bakeLight } from '../build/kit';
 import { uTime } from '../build/materials';
 import { canvas } from '../build/textures';
 import { coast, groundHeight, groundLights, padDistance, roadDistance, seeded, trees, type Prop } from '../world/layout';
+import { planters } from './Props';
 import type { Quality } from '../../stores/useGame';
 
 /** Same shading on both sides of leaves and blades. */
@@ -22,26 +23,58 @@ const instance = (m: THREE.InstancedMesh, items: Prop[]) => {
   m.computeBoundingSphere();
 };
 
+/** A sprig of pointed leaves with midribs, veins and a lit edge. Grey values multiply the tree colour. */
 function leafTexture() {
-  const { c, g } = canvas(128);
+  const { c, g } = canvas(256);
   const rnd = seeded(8);
-  for (let i = 0; i < 15; i++) {
-    const a = rnd() * 6.28;
-    const r = rnd() * 42;
+  const leaf = (x: number, y: number, a: number, len: number, v: number, warm: number) => {
+    const w = len * 0.29;
     g.save();
-    g.translate(64 + Math.cos(a) * r, 64 + Math.sin(a) * r);
-    g.rotate(rnd() * 6.28);
-    const v = 150 + rnd() * 105;
-    g.fillStyle = `rgb(${v},${v},${v})`;
-    g.beginPath();
-    g.ellipse(0, 0, 7 + rnd() * 3, 16 + rnd() * 5, 0, 0, 7);
+    g.translate(x, y);
+    g.rotate(a);
+    const shape = () => {
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(len * 0.22, -w * 1.25, len * 0.68, -w, len, 0);
+      g.bezierCurveTo(len * 0.68, w, len * 0.22, w * 1.25, 0, 0);
+    };
+    const px = (k: number) => `rgb(${Math.min(255, v * k * (1 + warm))},${Math.min(255, v * k)},${v * k * (1 - warm)})`;
+    shape();
+    const gr = g.createLinearGradient(0, -w, 0, w);
+    gr.addColorStop(0, px(1.18));
+    gr.addColorStop(0.49, px(0.98));
+    gr.addColorStop(0.51, px(0.76));
+    gr.addColorStop(1, px(0.62));
+    g.fillStyle = gr;
     g.fill();
+    g.strokeStyle = px(0.42);
+    g.lineWidth = 1.6;
+    g.stroke();
+    g.strokeStyle = px(1.35);
+    g.lineWidth = 1.9;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(len * 0.95, 0);
+    g.stroke();
+    g.lineWidth = 0.9;
+    for (let k = 0.2; k < 0.85; k += 0.16) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(len * k, 0); g.lineTo(len * (k + 0.14), s * w * 0.62 * Math.sin(Math.PI * Math.min(0.95, k + 0.12))); g.stroke(); }
     g.restore();
+  };
+  leaf(94, 128, 0, 68, 150, 0.05); // the crown core samples the centre, which must be opaque
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.4 + rnd() * 0.6;
+    const r = 8 + (i / 26) * 48 * (0.7 + rnd() * 0.5);
+    leaf(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, a + (rnd() - 0.5) * 1.1, 44 + rnd() * 20, 128 + (i / 26) * 24 + rnd() * 64, rnd() * 0.16 - 0.02);
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   return t;
 }
+
+/** Light shining through leaves and blades, so that foliage looks alive instead of painted. */
+const TRANSLUCENT = `#include <emissivemap_fragment>
+totalEmissiveRadiance += diffuseColor.rgb * vec3(0.34, 0.46, 0.16) * (0.55 + 0.45 * vNormal.y);`;
 
 /** Leafy crown: a dark core with small leaf cards standing out from it. Normals point outwards for soft shading. */
 function crownGeometry(cards: number, seed: number) {
@@ -59,7 +92,7 @@ function crownGeometry(cards: number, seed: number) {
   const idx: number[] = [];
   const shade = (p: THREE.Vector3) => 0.32 + 0.68 * THREE.MathUtils.smoothstep(p.y, 1.6, 4.1);
   for (const b of blobs) {
-    const s = new THREE.IcosahedronGeometry(b.r * (cards ? 0.84 : 1.08), 1);
+    const s = new THREE.IcosahedronGeometry(b.r * (cards ? 0.68 : 1.08), 1);
     const p = s.attributes.position;
     const base = pos.length / 3;
     const v = new THREE.Vector3();
@@ -71,7 +104,7 @@ function crownGeometry(cards: number, seed: number) {
       pos.push(v.x, v.y, v.z);
       nor.push(n.x, n.y, n.z);
       uv.push(0.5, 0.5);
-      const k = shade(v) * (cards ? 0.62 : 0.95);
+      const k = shade(v) * (cards ? 0.34 : 0.95);
       col.push(k, k, k);
       idx.push(base + i);
     }
@@ -85,19 +118,20 @@ function crownGeometry(cards: number, seed: number) {
     const z = rnd() * 2 - 1;
     const a = rnd() * 6.283;
     n.set(Math.cos(a) * Math.sqrt(1 - z * z), z, Math.sin(a) * Math.sqrt(1 - z * z));
-    p.copy(b.c).addScaledVector(n, b.r * (0.9 + rnd() * 0.16));
+    p.copy(b.c).addScaledVector(n, b.r * (0.74 + rnd() * 0.3));
     if (blobs.some((q) => q !== b && q.c.distanceTo(p) < q.r * 0.78)) continue;
     u.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(n).normalize();
     w.crossVectors(n, u).addScaledVector(n, (rnd() - 0.5) * 0.9).normalize();
-    const s = 0.3 + rnd() * 0.17;
+    const s = 0.32 + rnd() * 0.18;
     const out = p.clone().sub(centre).normalize();
     const k = shade(p) * (0.8 + rnd() * 0.45);
     const base = pos.length / 3;
+    const young = Math.max(0, rnd() - 0.45) * 0.9;
     for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       pos.push(p.x + (u.x * e + w.x * f) * s, p.y + (u.y * e + w.y * f) * s, p.z + (u.z * e + w.z * f) * s);
       nor.push(out.x, out.y, out.z);
       uv.push((e + 1) / 2, (f + 1) / 2);
-      col.push(k, k, k);
+      col.push(k * (1 + young), k * (1 + young * 0.42), k * (1 - young * 0.4));
     }
     idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
@@ -136,20 +170,25 @@ const treeTint = (t: Prop, base: THREE.Color) => {
 
 export function Trees({ quality }: { quality: Quality }) {
   const items = quality === 'low' ? trees.filter((_, i) => i % 3 !== 2) : trees;
+  const shrubs = useMemo(() => {
+    const rnd = seeded(61);
+    return planters.flatMap((p) => [-0.78, 0, 0.78].map((o) => ({ x: p.x + Math.cos(p.ry) * o, z: p.z - Math.sin(p.ry) * o, y: p.y - 0.06, ry: rnd() * 6, s: 0.33 + rnd() * 0.06 })));
+  }, []);
+  const shrubRef = useRef<THREE.InstancedMesh>(null);
   const groups = useMemo(() => [0, 1, 2].map((k) => items.filter((_, i) => i % 3 === k)), [items]);
-  const crowns = useMemo(() => [11, 23, 37].map((s) => crownGeometry(quality === 'low' ? 0 : quality === 'medium' ? 330 : 520, s)), [quality]);
+  const crowns = useMemo(() => [11, 23, 37].map((s) => crownGeometry(quality === 'low' ? 0 : quality === 'medium' ? 430 : 680, s)), [quality]);
   useEffect(() => () => crowns.forEach((c) => c.dispose()), [crowns]);
   const trunk = useMemo(trunkGeometry, []);
   const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4a3527', roughness: 1 }), []);
   const crownMat = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, map: leafTexture(), alphaTest: 0.4 });
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide, map: leafTexture(), alphaTest: 0.45 });
     m.onBeforeCompile = (s) => {
       s.uniforms.uTime = uTime;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
         float ph = instanceMatrix[3].x * 0.6 + instanceMatrix[3].z * 0.4;
         transformed.xz += vec2(sin(uTime * 1.1 + ph + position.y * 1.3), cos(uTime * 0.9 + ph + position.x)) * 0.028 * max(0.0, position.y - 1.4);`);
       // keep crown normals facing outwards on both sides of the leaf cards
-      s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', OUTWARD_NORMALS);
+      s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', OUTWARD_NORMALS).replace('#include <emissivemap_fragment>', TRANSLUCENT);
     };
     return m;
   }, []);
@@ -164,15 +203,22 @@ export function Trees({ quality }: { quality: Quality }) {
       if (!m) return;
       instance(m, g);
       g.forEach((t, j) => {
-        const base = new THREE.Color().setHSL(0.27 + rnd() * 0.09, 0.42 + rnd() * 0.14, 0.27 + rnd() * 0.09);
+        const base = new THREE.Color().setHSL(0.26 + rnd() * 0.1, 0.66 + rnd() * 0.16, 0.3 + rnd() * 0.12);
         m.setColorAt(j, treeTint(t, base));
       });
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     });
-  }, [groups, items, crowns]);
+    const s = shrubRef.current;
+    if (s) {
+      instance(s, shrubs);
+      shrubs.forEach((t, j) => s.setColorAt(j, treeTint(t, j % 3 === 1 ? new THREE.Color().setHSL(j % 2 ? 0.92 : 0.79, 0.7, 0.5) : new THREE.Color().setHSL(0.29, 0.72, 0.34))));
+      if (s.instanceColor) s.instanceColor.needsUpdate = true;
+    }
+  }, [groups, items, crowns, shrubs]);
   return (
     <group>
       <instancedMesh ref={trunkRef} args={[trunk, trunkMat, items.length]} castShadow={quality !== 'low'} />
+      <instancedMesh key={`shrubs-${quality}`} ref={shrubRef} args={[crowns[1], crownMat, shrubs.length]} castShadow={quality !== 'low'} />
       {groups.map((g, i) => <instancedMesh key={`${i}-${quality}`} ref={(m) => { refs.current[i] = m; }} args={[crowns[i], crownMat, g.length]} castShadow={quality !== 'low'} receiveShadow={quality === 'high'} />)}
     </group>
   );
@@ -239,7 +285,7 @@ export function GroundCover({ quality }: { quality: Quality }) {
   const rockMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#52514e', roughness: 0.95, flatShading: true }), []);
   const tuftMat = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide });
-    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', OUTWARD_NORMALS); };
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', OUTWARD_NORMALS).replace('#include <emissivemap_fragment>', TRANSLUCENT); };
     return m;
   }, []);
   const rockRef = useRef<THREE.InstancedMesh>(null);
@@ -251,8 +297,8 @@ export function GroundCover({ quality }: { quality: Quality }) {
     instance(m, tufts);
     const rnd = seeded(6);
     tufts.forEach((t, i) => {
-      const flower = rnd() < 0.05;
-      m.setColorAt(i, treeTint(t, flower ? new THREE.Color(rnd() < 0.5 ? '#ffb25c' : '#ffe6c2') : new THREE.Color().setHSL(0.25 + rnd() * 0.08, 0.45, 0.24 + rnd() * 0.08)));
+      const flower = rnd() < 0.07;
+      m.setColorAt(i, treeTint(t, flower ? new THREE.Color(['#ff7ab8', '#c08bff', '#ffd75e', '#ffffff', '#7fb8ff'][Math.floor(rnd() * 5)]) : new THREE.Color().setHSL(0.26 + rnd() * 0.07, 0.72, 0.28 + rnd() * 0.1)));
     });
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [rocks, tufts]);

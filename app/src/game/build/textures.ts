@@ -25,11 +25,11 @@ export function grassTile() {
   const s = 512;
   const { c, g } = canvas(s);
   const rnd = seeded(3);
-  g.fillStyle = '#35542f';
+  g.fillStyle = '#2f6b24';
   g.fillRect(0, 0, s, s);
   for (let i = 0; i < 260; i++) {
     const r = 18 + rnd() * 50;
-    const col = ['#2b4a2c', '#41653a', '#30503a', '#4b6e38'][Math.floor(rnd() * 4)];
+    const col = ['#245a20', '#3f8a2c', '#2a6a30', '#56992f'][Math.floor(rnd() * 4)];
     wrap(s, rnd() * s, rnd() * s, r, (x, y) => {
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, col + '55');
@@ -42,7 +42,7 @@ export function grassTile() {
     const a = -Math.PI / 2 + (rnd() - 0.5) * 1.7;
     const l = 4 + rnd() * 9;
     const v = rnd();
-    g.strokeStyle = v < 0.45 ? '#24402699' : v < 0.85 ? '#56804499' : '#7fa35a88';
+    g.strokeStyle = v < 0.45 ? '#1d4a1c99' : v < 0.85 ? '#4f9a3399' : '#93cf4f88';
     g.lineWidth = 0.8 + rnd();
     const ox = Math.cos(a) * l;
     const oy = Math.sin(a) * l;

@@ -32,7 +32,7 @@ export function skillLab(k: Kit): BuildingSpec {
   const D = 6;
   const rings = 6;
   const at = (a: number, e: number, r: number) => [Math.cos(a) * Math.cos(e) * r, 8.1 + Math.sin(e) * r * 0.92, Math.sin(a) * Math.cos(e) * r];
-  const glassA = rgb('#ffb25c', 0.9);
+  const glassA = rgb('#8a5cff', 0.9);
   for (let i = 0; i < 16; i++) {
     const a0 = -(i / 16) * Math.PI * 2;
     const a1 = -((i + 1) / 16) * Math.PI * 2;
@@ -42,7 +42,7 @@ export function skillLab(k: Kit): BuildingSpec {
       k.quad('glass', glassA, at(a0, e0, D), at(a1, e0, D), at(a1, e1, D), at(a0, e1, D));
       if (i % 2 === 0) k.strip(j > 3 ? C.pink : C.metal, at(a0, e0, D + 0.05), at(a0, e1, D + 0.05), 0.17, j > 3 ? 'glow' : 'metal');
       if (j === 2) k.strip(C.purple, at(a0, e0, D + 0.05), at(a1, e0, D + 0.05), 0.1);
-      if (rnd() < 0.4) k.quad('glow', rgb(rnd() < 0.5 ? '#ffb25c' : '#ffb25c', 0.35 + rnd() * 0.5), at(a0 - 0.05, e0 + 0.03, D - 0.1), at(a1 + 0.05, e0 + 0.03, D - 0.1), at(a1 + 0.05, e1 - 0.03, D - 0.1), at(a0 - 0.05, e1 - 0.03, D - 0.1));
+      if (rnd() < 0.4) k.quad('glow', rgb(rnd() < 0.5 ? '#7a48ff' : '#c26bff', 0.35 + rnd() * 0.5), at(a0 - 0.05, e0 + 0.03, D - 0.1), at(a1 + 0.05, e0 + 0.03, D - 0.1), at(a1 + 0.05, e1 - 0.03, D - 0.1), at(a0 - 0.05, e1 - 0.03, D - 0.1));
     }
   }
   k.prism('metal', C.metal, ngon(12, 1.6), 13.75, 14.3, { bevel: 0.12 });
@@ -66,21 +66,21 @@ export function skillLab(k: Kit): BuildingSpec {
         k.box('metal', C.metalDark, x, 0.1, 0, 0.92, 2.7, 0.7);
         for (let y = 0; y < 9; y++) {
           k.quad('glow', rgb('#101010'), [x - 0.38, 0.35 + y * 0.27, 0.36], [x + 0.38, 0.35 + y * 0.27, 0.36], [x + 0.38, 0.56 + y * 0.27, 0.36], [x - 0.38, 0.56 + y * 0.27, 0.36]);
-          for (let d = 0; d < 5; d++) if (rnd() < 0.72) { const c = rgb(['#ffe6c2', '#ffb25c', '#ffe6c2', '#ffe6c2'][Math.floor(rnd() * 4)], 2.4); const X = x - 0.32 + d * 0.14; k.quad('glow', c, [X, 0.42 + y * 0.27, 0.37], [X + 0.08, 0.42 + y * 0.27, 0.37], [X + 0.08, 0.49 + y * 0.27, 0.37], [X, 0.49 + y * 0.27, 0.37]); }
+          for (let d = 0; d < 5; d++) if (rnd() < 0.72) { const c = rgb(['#39e6ff', '#a35cff', '#58ffb0', '#4a86ff'][Math.floor(rnd() * 4)], 2.4); const X = x - 0.32 + d * 0.14; k.quad('glow', c, [X, 0.42 + y * 0.27, 0.37], [X + 0.08, 0.42 + y * 0.27, 0.37], [X + 0.08, 0.49 + y * 0.27, 0.37], [X, 0.49 + y * 0.27, 0.37]); }
         }
       }
       k.box('metal', C.metal, 0, 2.85, 0.1, 3.5, 0.16, 1.2);
       k.strip(C.purple, [-1.7, 2.9, 0.72], [1.7, 2.9, 0.72], 0.08);
-      k.light(0, 1.6, 1.4, [1, 0.7, 0.36], 5, 1);
+      k.light(0, 1.6, 1.4, [0.45, 0.35, 1], 5, 1);
     });
   }
   steps(k, 9.5, 4.4);
-  portal(k, 8.64, 3, 3.5, C.purple, rgb('#ffb25c', 2.4));
-  k.light(0, 11, 0, [1, 0.7, 0.36], 14, 0.9);
+  portal(k, 8.64, 3, 3.5, C.purple, rgb('#8c4dff', 2.4));
+  k.light(0, 11, 0, [0.6, 0.3, 1], 14, 0.9);
   return {
     screens: [
-      { kind: { type: 'data', seed: 41 }, color: '#ffb25c', size: [2.4, 3.4], pos: [9.1, 3.3, 5.6], ry: 0.95, float: 0.06, double: true, power: 1.5, res: [256, 384] },
-      { kind: { type: 'data', seed: 42 }, color: '#ffb25c', size: [2.4, 3.4], pos: [-9.1, 3.3, 5.6], ry: -0.95, float: 0.06, double: true, power: 1.5, res: [256, 384] },
+      { kind: { type: 'data', seed: 41 }, color: '#8f7bff', size: [2.4, 3.4], pos: [9.1, 3.3, 5.6], ry: 0.95, float: 0.06, double: true, power: 1.5, res: [256, 384] },
+      { kind: { type: 'data', seed: 42 }, color: '#8f7bff', size: [2.4, 3.4], pos: [-9.1, 3.3, 5.6], ry: -0.95, float: 0.06, double: true, power: 1.5, res: [256, 384] },
     ],
   };
 }

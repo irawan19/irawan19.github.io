@@ -1,8 +1,15 @@
-/** All sound is synthesised, so there is nothing to download. Silent until the visitor turns it on. */
+/**
+ * Music: 'Chill lofi inspired' by omfgdude, loop edit by qubodup (CC0, opengameart.org).
+ * Everything else is synthesised. Sound is on by default; browsers only allow it after the first click or key press.
+ */
+const MUSIC_URL = `${import.meta.env.BASE_URL}assets/audio/city-lofi.mp3`;
+const MUSIC_PAD = 0.3;
+const MUSIC_LENGTH = 97.216054;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noise: AudioBuffer | null = null;
 let enabled = false;
+let unlocked = false;
 
 function init() {
   if (ctx) return;
@@ -34,36 +41,45 @@ function init() {
     src.connect(f).connect(g).connect(master!);
     src.start(0, Math.random() * 3);
   };
-  loop(320, 0.5, 0.42, 0.09, 0.2); // surf
-  loop(1500, 0.7, 0.07, 0.05, 0.04); // wind
-  // slow city pad: a low open fifth with gentle detune
-  for (const [f, g] of [[65.4, 0.05], [98, 0.035], [130.8, 0.022], [196.4, 0.012]] as const) {
-    for (const det of [-4, 4]) {
-      const o = ctx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.value = f;
-      o.detune.value = det;
-      const a = ctx.createGain();
-      a.gain.value = g;
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.04 + f / 4000;
-      const lg = ctx.createGain();
-      lg.gain.value = g * 0.6;
-      lfo.connect(lg).connect(a.gain);
-      o.connect(a).connect(master);
-      o.start();
-      lfo.start();
-    }
-  }
+  loop(320, 0.5, 0.2, 0.09, 0.09); // surf
+  loop(1500, 0.7, 0.03, 0.05, 0.018); // wind
+  void fetch(MUSIC_URL).then((r) => r.arrayBuffer()).then((b) => ctx!.decodeAudioData(b)).then((buffer) => {
+    const src = ctx!.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.loopStart = MUSIC_PAD;
+    src.loopEnd = MUSIC_PAD + MUSIC_LENGTH;
+    const g = ctx!.createGain();
+    g.gain.setValueAtTime(0, ctx!.currentTime);
+    g.gain.linearRampToValueAtTime(0.62, ctx!.currentTime + 2.5);
+    src.connect(g).connect(master!);
+    src.start(0, MUSIC_PAD);
+  }).catch(() => { /* the city still has its ambience and effects */ });
+}
+
+function apply() {
+  if (enabled && unlocked) init();
+  if (!ctx || !master) return;
+  const on = enabled && !document.hidden;
+  if (on) void ctx.resume();
+  master.gain.cancelScheduledValues(ctx.currentTime);
+  master.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, on ? 0.35 : 0.12);
 }
 
 export function setSound(on: boolean) {
   enabled = on;
-  if (on) init();
-  if (!ctx || !master) return;
-  if (on) void ctx.resume();
-  master.gain.cancelScheduledValues(ctx.currentTime);
-  master.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, 0.35);
+  apply();
+}
+
+/** Starts sound with the first gesture and pauses it while the tab is hidden. */
+export function watchSound(initial: boolean) {
+  enabled = initial;
+  const events = ['pointerup', 'click', 'keydown', 'touchend'] as const;
+  const stop = () => events.forEach((e) => removeEventListener(e, unlock, true));
+  const unlock = () => { unlocked = true; apply(); stop(); };
+  events.forEach((e) => addEventListener(e, unlock, true));
+  document.addEventListener('visibilitychange', apply);
+  return () => { stop(); document.removeEventListener('visibilitychange', apply); };
 }
 
 function tone(freq: number, to: number, len: number, gain: number, type: OscillatorType = 'sine', delay = 0) {

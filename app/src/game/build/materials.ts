@@ -111,8 +111,8 @@ export function nightEnvironment(gl: THREE.WebGLRenderer): THREE.Texture {
     m.lookAt(0, 0, 0);
     s.add(m);
   };
-  add('#ffe6c2', 5, -9, 2, -6, 1.2, 6);
-  add('#ffb25c', 5, 9, 2, -5, 1.2, 6);
+  add('#38cfff', 5, -9, 2, -6, 1.2, 6);
+  add('#a05cff', 5, 9, 2, -5, 1.2, 6);
   add('#ffb260', 4, 2, 0.4, 10, 9, 0.7);
   add('#e4e0d9', 6, -5, 10, 6, 3, 3);
   const g = new THREE.PMREMGenerator(gl);

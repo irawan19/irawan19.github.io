@@ -27,7 +27,7 @@ function drawBase(): HTMLCanvasElement {
     g.closePath();
   };
   const disc = (x: number, z: number, r: number, fill: string) => { g.fillStyle = fill; g.beginPath(); g.arc(px(x), px(z), r * K, 0, 7); g.fill(); };
-  g.shadowColor = '#ffe6c2';
+  g.shadowColor = '#39c9ff';
   g.shadowBlur = 14;
   island(0);
   g.fillStyle = '#272625';
@@ -45,7 +45,7 @@ function drawBase(): HTMLCanvasElement {
   for (const r of roads) { g.lineWidth = r.half * 2 * K; g.beginPath(); r.points.forEach((p) => g.lineTo(px(p[0]), px(p[1]))); g.stroke(); }
   disc(0, 0, PLAZA_RADIUS, '#9c9994');
   disc(OVERLOOK.x, OVERLOOK.z, OVERLOOK.radius, '#9c9994');
-  disc(0, 0, 3.6, '#ffe6c2');
+  disc(0, 0, 3.6, '#39d4ff');
   for (const b of buildings) {
     g.save();
     g.translate(px(b.x), px(b.z));

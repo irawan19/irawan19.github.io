@@ -4,7 +4,7 @@ import { cutRect, ngon, rgb, type Kit } from '../build/kit';
 import { seeded } from '../world/layout';
 import { C, COOL_WINDOWS, WARM_WINDOWS, parapet, portal, rooftop, steps, type BuildingSpec } from './shared';
 
-const MINT = rgb('#f0d8b6', 2.2);
+const MINT = rgb('#46f0bd', 2.2);
 
 /** Academy: colonnade, stepped library block and a floating graduation emblem. */
 export function educationCenter(k: Kit): BuildingSpec {
@@ -45,15 +45,15 @@ export function educationCenter(k: Kit): BuildingSpec {
   rooftop(k, [[-4.6, -2.4, 1.4, 0.8, 1.2], [4.4, -2.2, 1.2, 1, 1.4]], 11.6);
   steps(k, 6.9, 5, 3);
   portal(k, 5.2, 3.4, 3.8, MINT, C.warm);
-  k.light(0, 14, 2, [0.9, 0.81, 0.684], 11, 0.8);
+  k.light(0, 14, 2, [0.2, 0.9, 0.65], 11, 0.8);
   k.light(-6, 3, 7, [1, 0.6, 0.28], 6.5, 0.6);
   k.light(6, 3, 7, [1, 0.6, 0.28], 6.5, 0.6);
   for (const s of [-1, 1]) k.prism('metal', C.metalDark, cutRect(0.7, 0.35, 0.1).map(([a, b]) => [a + s * 6.4, b + 9.2]), 0, 0.8, { bevel: 0.06 });
   return {
     screens: [
-      { kind: { type: 'cap' }, color: '#f0d8b6', size: [4.4, 4.4], pos: [0, 15.6, 0], float: 0.22, billboard: true, double: true, power: 1.7, base: 0 },
-      { kind: { type: 'certificate', title: education[0].title.split(',')[0], issuer: education[0].institution }, color: '#f5dcba', size: [2.6, 1.95], pos: [-6.4, 2.1, 9.2], ry: 0.3, float: 0.06, double: true, power: 1.5, res: [512, 384] },
-      { kind: { type: 'certificate', title: certifications[0].title.replace(' Certification', ''), issuer: certifications[0].issuer }, color: '#f5dcba', size: [2.6, 1.95], pos: [6.4, 2.1, 9.2], ry: -0.3, float: 0.06, double: true, power: 1.5, res: [512, 384] },
+      { kind: { type: 'cap' }, color: '#5ff0c4', size: [4.4, 4.4], pos: [0, 15.6, 0], float: 0.22, billboard: true, double: true, power: 1.7, base: 0 },
+      { kind: { type: 'certificate', title: education[0].title.split(',')[0], issuer: education[0].institution }, color: '#7df5d2', size: [2.6, 1.95], pos: [-6.4, 2.1, 9.2], ry: 0.3, float: 0.06, double: true, power: 1.5, res: [512, 384] },
+      { kind: { type: 'certificate', title: certifications[0].title.replace(' Certification', ''), issuer: certifications[0].issuer }, color: '#7df5d2', size: [2.6, 1.95], pos: [6.4, 2.1, 9.2], ry: -0.3, float: 0.06, double: true, power: 1.5, res: [512, 384] },
     ],
   };
 }

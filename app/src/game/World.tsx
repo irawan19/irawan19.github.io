@@ -96,7 +96,7 @@ export default function World() {
       aria-label="3D city"
     >
       <fogExp2 attach="fog" args={[FOG.color, FOG.density]} />
-      <hemisphereLight color="#d8c2a4" groundColor="#282726" intensity={1.05} />
+      <hemisphereLight color="#7686d8" groundColor="#282726" intensity={1.05} />
       <Moon quality={quality} />
       <Setup />
       <ContextGuard />

@@ -51,14 +51,14 @@ export function profileHq(k: Kit, portrait: HTMLImageElement | null): BuildingSp
     k.prism('metal', C.metalDark, cutRect(0.45, 0.3, 0.12).map(([a, b]) => [a + s * 4.1, b + 9.2]), 0, 1.25, { bevel: 0.05 });
     k.strip(C.cyan, [s * 4.1 - 0.4, 0.2, 9.52], [s * 4.1 + 0.4, 0.2, 9.52], 0.06);
   }
-  k.light(0, 9, 9, [1, 0.9, 0.76], 11, 1.2);
+  k.light(0, 9, 9, [0.12, 0.62, 1], 11, 1.2);
   return {
     screens: [
-      { kind: { type: 'portrait', image: portrait }, color: '#ffe6c2', size: [6.7, 6.3], pos: [0, 9.6, 6.36], power: 1.75, base: 0.16, res: [768, 720] },
-      { kind: { type: 'data', seed: 4 }, color: '#ffe6c2', size: [1.5, 1.1], pos: [-4.1, 2.1, 9.2], ry: 0.25, float: 0.05, double: true, power: 1.4 },
-      { kind: { type: 'data', seed: 9 }, color: '#ffe6c2', size: [1.5, 1.1], pos: [4.1, 2.1, 9.2], ry: -0.25, float: 0.05, double: true, power: 1.4 },
-      { kind: { type: 'data', seed: 14 }, color: '#ffe6c2', size: [2.4, 5.4], pos: [6.35, 9.5, 5.24], ry: Math.PI / 4, power: 1.1, res: [256, 512] },
-      { kind: { type: 'data', seed: 15 }, color: '#ffe6c2', size: [2.4, 5.4], pos: [-6.35, 9.5, 5.24], ry: -Math.PI / 4, power: 1.1, res: [256, 512] },
+      { kind: { type: 'portrait', image: portrait }, color: '#46d8ff', size: [6.7, 6.3], pos: [0, 9.6, 6.36], power: 1.75, base: 0.16, res: [768, 720] },
+      { kind: { type: 'data', seed: 4 }, color: '#46d8ff', size: [1.5, 1.1], pos: [-4.1, 2.1, 9.2], ry: 0.25, float: 0.05, double: true, power: 1.4 },
+      { kind: { type: 'data', seed: 9 }, color: '#46d8ff', size: [1.5, 1.1], pos: [4.1, 2.1, 9.2], ry: -0.25, float: 0.05, double: true, power: 1.4 },
+      { kind: { type: 'data', seed: 14 }, color: '#46d8ff', size: [2.4, 5.4], pos: [6.35, 9.5, 5.24], ry: Math.PI / 4, power: 1.1, res: [256, 512] },
+      { kind: { type: 'data', seed: 15 }, color: '#46d8ff', size: [2.4, 5.4], pos: [-6.35, 9.5, 5.24], ry: -Math.PI / 4, power: 1.1, res: [256, 512] },
     ],
   };
 }

@@ -38,9 +38,9 @@ void main(){
   vec3 cp = vec3(d.xz / (d.y + 0.16), uTime * 0.012) * vec3(1.1, 1.1, 1.0) + vec3(uTime * 0.008, 0.0, 0.0);
   float cl = n(cp) * 0.55 + n(cp * 2.3) * 0.3 + n(cp * 5.1) * 0.15;
   cl = smoothstep(0.50, 0.85, cl) * smoothstep(0.02, 0.16, d.y) * smoothstep(0.75, 0.25, d.y);
-  c = mix(c, mix(vec3(0.108, 0.106, 0.103), vec3(0.44, 0.308, 0.158), smoothstep(0.35, 0.02, d.y) * (0.5 - 0.5 * d.z)), cl * 0.65);
+  c = mix(c, mix(vec3(0.108, 0.106, 0.103), vec3(0.42,0.24,0.44), smoothstep(0.35, 0.02, d.y) * (0.5 - 0.5 * d.z)), cl * 0.65);
   vec3 m = normalize(vec3(-0.52, 0.40, -0.62)); float md = dot(d, m);
-  c += vec3(1.003, 0.984, 0.954) * smoothstep(0.99935, 0.99955, md) * (0.85 + 0.3 * n(d * 90.0)) * 1.5 + vec3(0.5, 0.45, 0.38) * pow(max(md, 0.0), 260.0) * 0.8 + vec3(0.065, 0.063, 0.062) * pow(max(md, 0.0), 24.0);
+  c += vec3(1.003, 0.984, 0.954) * smoothstep(0.99935, 0.99955, md) * (0.85 + 0.3 * n(d * 90.0)) * 1.5 + vec3(0.22,0.26,0.5) * pow(max(md, 0.0), 260.0) * 0.8 + vec3(0.065, 0.063, 0.062) * pow(max(md, 0.0), 24.0);
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -49,7 +49,7 @@ void main(){
   return <mesh material={material} frustumCulled={false} renderOrder={-10}><sphereGeometry args={[1, 40, 24]} /></mesh>;
 }
 
-const SEA_LIGHTS: Record<string, [number, number, number]> = { profile: [1, 0.9, 0.76], career: [1, 0.9, 0.76], skills: [1, 0.7, 0.36], projects: [1, 0.6, 0.3], education: [0.8, 0.75, 0.5], contact: [1, 0.7, 0.36] };
+const SEA_LIGHTS: Record<string, [number, number, number]> = { profile: [0.15, 0.7, 1], career: [0.2, 0.55, 1], skills: [0.6, 0.3, 1], projects: [1, 0.6, 0.3], education: [0.8, 0.75, 0.5], contact: [0.65, 0.3, 1] };
 
 export function Sea({ detail }: { detail: boolean }) {
   const material = useMemo(() => new THREE.ShaderMaterial({
@@ -87,7 +87,7 @@ void main(){
   float f = vn(vP.xz * 1.3 + uTime * 0.15) * 0.6 + vn(vP.xz * 3.1 - uTime * 0.2) * 0.4;
   float line = smoothstep(0.62, 0.9, sin(c * 1.15 - uTime * 0.9 + f * 3.0) * 0.5 + 0.5) * smoothstep(7.5, 1.0, c);
   float edge = smoothstep(2.6, 0.4, c + f * 1.4);
-  col = mix(col, vec3(0.78, 0.702, 0.593), clamp(line * f * 0.75 + edge * 0.6, 0.0, 0.8));
+  col = mix(col, vec3(0.42, 0.58, 0.78), clamp(line * f * 0.75 + edge * 0.6, 0.0, 0.8));
   col = mix(fogColor, col, exp(-pow(dist * ${FOG.density.toFixed(4)}, 2.0)));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -123,7 +123,7 @@ export function Horizon() {
         if (i < n) { const k = base + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
       }
     };
-    ridge(420, 30, 118, '#704e28', '#2f2e2d', 190, 0.7);
+    ridge(420, 30, 118, '#4a3a70', '#2f2e2d', 190, 0.7);
     ridge(335, 16, 74, '#353432', '#242322', 210, 2.1);
     ridge(262, 3, 30, '#232221', '#191818', 230, 4.4);
     const g = new THREE.BufferGeometry();
@@ -131,7 +131,7 @@ export function Horizon() {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     const k = new Kit();
-    const pal = [rgb('#ffe6c2', 0.85), rgb('#ffb25e', 0.8), rgb('#ffb25c', 0.85), rgb('#ffe6c2', 0.8)];
+    const pal = [rgb('#3aa8ff', 0.85), rgb('#ffb25e', 0.8), rgb('#9a5cff', 0.85), rgb('#6fd8ff', 0.8)];
     for (let i = 0; i < 74; i++) {
       const cluster = Math.floor(rnd() * 6);
       const a = -Math.PI / 2 + (cluster - 2.5) * 0.55 + (rnd() - 0.5) * 0.4;

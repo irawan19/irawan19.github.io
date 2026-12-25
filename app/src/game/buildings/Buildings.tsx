@@ -126,8 +126,8 @@ function Entrance({ b }: { b: BuildingPlacement }) {
 function Orbiters() {
   const group = useRef<THREE.Group>(null);
   const camera = useThree((s) => s.camera);
-  const tags = useMemo(() => ['Go', 'PHP', 'Laravel', 'React', 'Docker', 'AWS', 'Kubernetes', 'PostgreSQL'].map((text, i) => holoMaterial(holoTexture({ type: 'tag', text }, 256, 96), i % 2 ? '#ffe6c2' : '#ffb25c', { power: 1.8, base: 0.12, side: THREE.DoubleSide })), []);
-  const wire = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb25c').multiplyScalar(1.8), wireframe: true, transparent: true, opacity: 0.55 }), []);
+  const tags = useMemo(() => ['Go', 'PHP', 'Laravel', 'React', 'Docker', 'AWS', 'Kubernetes', 'PostgreSQL'].map((text, i) => holoMaterial(holoTexture({ type: 'tag', text }, 256, 96), i % 2 ? '#55dcff' : '#bd8bff', { power: 1.8, base: 0.12, side: THREE.DoubleSide })), []);
+  const wire = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color('#a06bff').multiplyScalar(1.8), wireframe: true, transparent: true, opacity: 0.55 }), []);
   const core = useRef<THREE.Mesh>(null);
   const v = useMemo(() => new THREE.Vector3(), []);
   useFrame(() => {
@@ -159,7 +159,7 @@ function Dish() {
     for (const s of [-1, 1]) k.box('metal', rgb('#656360'), s * 0.85, 0.5, 0, 0.25, 1.7, 0.7);
     return { shell: new THREE.LatheGeometry([...pts, ...back], 36), extra: k.build().metal! };
   }, []);
-  const dishMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#c5c2bc', roughness: 0.5, metalness: 0.35, side: THREE.DoubleSide, emissive: '#a8763c', emissiveIntensity: 0.25 }), []);
+  const dishMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#c5c2bc', roughness: 0.5, metalness: 0.35, side: THREE.DoubleSide, emissive: '#5a35a8', emissiveIntensity: 0.25 }), []);
   const rod = useMemo(() => new THREE.MeshStandardMaterial({ color: '#777571', roughness: 0.5, metalness: 0.5 }), []);
   useFrame(() => {
     if (ref.current) ref.current.rotation.y = Math.sin(uTime.value * 0.13) * 1.1;
