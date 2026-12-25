@@ -92,6 +92,8 @@ export function CameraRig() {
         v.look.set(-0.55 + sway * 0.2, y + 1.36, SPAWN.z - 2.6);
       }
       rate = 2.4;
+      // on narrower windows, move the character clear of the text
+      offset = portrait ? 0 : -Math.min(0.17, Math.max(0, (1560 - size.width) / 3000));
       input.look.x = input.look.y = input.zoom = 0;
     } else if (g.panel) {
       const b = buildings.find((q) => q.id === g.panel)!;

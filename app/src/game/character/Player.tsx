@@ -203,7 +203,7 @@ export function Player({ quality }: { quality: Quality }) {
   return (
     <group ref={root}>
       <primitive object={gltf.scene} scale={1.18} />
-      <pointLight position={[0.5, 2.3, 1.7]} color="#ffe2c4" intensity={quality === 'low' ? 0 : 6.5} distance={5} decay={1.7} />
+      <pointLight position={[0.5, 2.3, 1.7]} color="#ffe2c4" intensity={quality === 'low' ? 8 : 6.5} distance={5} decay={1.7} />
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, 0]} renderOrder={1}>
         <planeGeometry args={[1.3, 1.3]} />
         <meshBasicMaterial map={blob} color="#000" transparent opacity={quality === 'low' ? 0.75 : 0.5} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
