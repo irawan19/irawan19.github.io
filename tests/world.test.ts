@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { destinations } from '../src/data/destinations';
-import { SPAWN, buildings, coast, groundHeight, interactionPoint, isWalkable, resolveCollision, seeded, trees } from '../src/game/world/layout';
-import { findPath, lineOfSight } from '../src/game/world/navigation';
+import { destinations } from '../app/src/data/destinations';
+import { SPAWN, buildings, coast, groundHeight, interactionPoint, isWalkable, resolveCollision, seeded, trees } from '../app/src/game/world/layout';
+import { findPath, lineOfSight } from '../app/src/game/world/navigation';
 
 describe('world layout', () => {
   it('has a building and a reachable entrance for all six destinations', () => {

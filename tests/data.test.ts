@@ -1,13 +1,13 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import legacyIds from './legacy-project-ids.json';
-import { certifications } from '../src/data/certifications';
-import { contacts } from '../src/data/contacts';
-import { education } from '../src/data/education';
-import { experience } from '../src/data/experience';
-import { profile } from '../src/data/profile';
-import { PROJECT_CATEGORIES, featuredProjectIds, getProject, projects } from '../src/data/projects';
-import { projectsUsing, skillGroups } from '../src/data/skills';
+import { certifications } from '../app/src/data/certifications';
+import { contacts } from '../app/src/data/contacts';
+import { education } from '../app/src/data/education';
+import { experience } from '../app/src/data/experience';
+import { profile } from '../app/src/data/profile';
+import { PROJECT_CATEGORIES, featuredProjectIds, getProject, projects } from '../app/src/data/projects';
+import { projectsUsing, skillGroups } from '../app/src/data/skills';
 
 describe('portfolio content', () => {
   it('keeps every project of the original portfolio', () => {
@@ -21,7 +21,7 @@ describe('portfolio content', () => {
       expect(p.categories.length, p.id).toBeGreaterThan(0);
       for (const c of p.categories) expect(PROJECT_CATEGORIES).toContain(c);
       if (p.url) expect(() => new URL(p.url)).not.toThrow();
-      for (const s of p.screenshots) expect(existsSync(`public/${s}`), s).toBe(true);
+      for (const s of p.screenshots) expect(existsSync(`app/public/${s}`), s).toBe(true);
     }
   });
   it('points featured stations at real projects', () => {
@@ -40,7 +40,7 @@ describe('portfolio content', () => {
     expect(education.length && certifications.length).toBeTruthy();
   });
   it('ships the CV, portrait and character', () => {
-    for (const f of [profile.cv, profile.portrait, 'assets/models/irawan.glb', 'assets/img/og.jpg']) expect(existsSync(`public/${f}`), f).toBe(true);
+    for (const f of [profile.cv, profile.portrait, 'assets/models/irawan.glb', 'assets/img/og.jpg']) expect(existsSync(`app/public/${f}`), f).toBe(true);
     expect(contacts.every((c) => /^(https:|mailto:)/.test(c.href))).toBe(true);
   });
 });

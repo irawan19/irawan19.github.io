@@ -4,7 +4,7 @@ import type { Project, ProjectCategory } from './types';
  * Project catalog, newest first.
  * Migrated from the original portfolio (assets/js/portfolio-data.js). Text, dates, roles and
  * URLs are unchanged; only the category tags were added.
- * To show a real screenshot, put the file in public/assets/img/projects and list it in `screenshots`.
+ * To show a real screenshot, put the file in app/public/assets/img/projects and list it in `screenshots`.
  */
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
   'Enterprise',

@@ -10,19 +10,26 @@ Live: https://irawan19.github.io
 npm ci
 npm run dev      # local development
 npm test         # content, collision and route tests
-npm run build    # type check and production build into dist/
-npm run preview  # serve dist/ locally
+npm run build    # type check and production build into the repository root
+npm run preview  # serve the finished build locally
 ```
 
 Node 20.19 or newer. No backend, database or account is needed.
 
 ## Deploy
 
-A push to `main` runs `.github/workflows/static.yml`: tests, build, then `dist/` goes to GitHub Pages. In the repository settings, Pages > Source must be **GitHub Actions**.
+GitHub Pages serves the root of `main`. `npm run build` writes the finished site there (`index.html`, `assets/` and a few small files), so a deploy is:
+
+```bash
+npm run build
+git add -A && git commit -m "Update site" && git push
+```
+
+Edit files in `app/`, never the generated ones in the root.
 
 ## Edit the content
 
-All professional content is in `src/data`. The 3D world, the panels, the text version, the structured data and the static summary all read from there.
+All professional content is in `app/src/data`. The 3D world, the panels, the text version, the structured data and the static summary all read from there.
 
 | File | Content |
 |---|---|
@@ -33,16 +40,16 @@ All professional content is in `src/data`. The 3D world, the panels, the text ve
 | `education.ts`, `certifications.ts` | Qualifications |
 | `contacts.ts`, `services.ts` | Links and services |
 
-**Add a real screenshot:** put the image in `public/assets/img/projects/` and list its path in the project's `screenshots`. It replaces the drawn illustration.
+**Add a real screenshot:** put the image in `app/public/assets/img/projects/` and list its path in the project's `screenshots`. It replaces the drawn illustration.
 
-**Replace the CV:** overwrite `public/assets/file/irawanagungnugroho.pdf`.
+**Replace the CV:** overwrite `app/public/assets/file/irawanagungnugroho.pdf`.
 
 Differences between the old website and the PDF CV are listed in [docs/CONTENT-REVIEW.md](docs/CONTENT-REVIEW.md).
 
 ## How it is organised
 
 ```
-src/
+app/src/
   app/          start-up, hash links (/#/career, /#/projects/smartkantin), error fallback
   data/         all professional content, typed
   i18n/         interface text in English and Indonesian
@@ -63,7 +70,7 @@ tools/          generator for the avatar model
 
 ## The avatar
 
-`tools/build_character.py` generates `public/assets/models/irawan.glb`: an original chibi character with features taken from the portfolio photo (parting, brows, eyes, light stubble, skin tone). Hair, face drawing and colours are plain values in the script. The commands are at the top of the file.
+`tools/build_character.py` generates `app/public/assets/models/irawan.glb`: an original chibi character with features taken from the portfolio photo (parting, brows, eyes, light stubble, skin tone). Hair, face drawing and colours are plain values in the script. The commands are at the top of the file.
 
 ## Technology
 

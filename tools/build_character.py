@@ -1,4 +1,4 @@
-"""Builds public/assets/models/irawan.glb: a chibi avatar of the portfolio owner.
+"""Builds app/public/assets/models/irawan.glb: a chibi avatar of the portfolio owner.
 
 Features taken from the portfolio photo: off-centre parting with hair swept up and to the side, thick
 straight brows, almond eyes with dark brown irises, light moustache and chin stubble, warm skin tone.
@@ -7,7 +7,7 @@ skeleton and exported with six animation clips. The face is a drawn texture.
 
     pip install numpy scipy pillow scikit-image fast-simplification
     python tools/build_character.py
-    npx @gltf-transform/cli optimize public/assets/models/irawan.glb public/assets/models/irawan.glb \\
+    npx @gltf-transform/cli optimize app/public/assets/models/irawan.glb app/public/assets/models/irawan.glb \\
         --compress meshopt --texture-compress false --simplify false --flatten false --join false --instance false --palette false
 """
 import json, struct, os
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from skimage.measure import marching_cubes
 import fast_simplification
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'models', 'irawan.glb')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'app', 'public', 'assets', 'models', 'irawan.glb')
 V = lambda *a: np.array(a, dtype=np.float32)
 
 # ---------------------------------------------------------------- skeleton (rest pose: arms 35 deg)
