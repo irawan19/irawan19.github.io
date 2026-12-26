@@ -10,9 +10,12 @@ import { readMove } from '../controls/input';
 import { PLAZA_RADIUS, OVERLOOK, SPAWN, buildings, groundHeight, interactionPoint, resolveCollision, toWorld, type Vec2 } from '../world/layout';
 import { findPath } from '../world/navigation';
 
-export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb?v=6`; // raise v when the model changes, to skip old caches
-const WALK = 3;
-const RUN = 8.2;
+export const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/irawan.glb?v=7`; // raise v when the model changes, to skip old caches
+const WALK = 2.15;
+const RUN = 6.4;
+/** Metres covered by one full cycle (two steps). Must match tools/build_character.py, or the feet slide. */
+const WALK_STRIDE = 1.18;
+const RUN_STRIDE = 2.5;
 type Clip = 'Idle' | 'Walk' | 'Run' | 'Turn' | 'Interact' | 'Wave';
 
 const angleDelta = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -52,7 +55,7 @@ export function Player({ quality }: { quality: Quality }) {
     g.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
   }, []);
-  const st = useRef({ x: SPAWN.x, z: SPAWN.z, vx: 0, vz: 0, heading: 0.42, y: OVERLOOK.height, path: [] as Vec2[], pathKey: 0, stuck: 0, oneShot: 0, stepPhase: 0, w: { Idle: 1, Walk: 0, Run: 0, Turn: 0 }, waveIn: 1.2, faceIn: 0 });
+  const st = useRef({ x: SPAWN.x, z: SPAWN.z, vx: 0, vz: 0, heading: 0.42, y: OVERLOOK.height, path: [] as Vec2[], pathKey: 0, stuck: 0, oneShot: 0, phase: 0, stepPhase: 0, w: { Idle: 1, Walk: 0, Run: 0, Turn: 0 }, waveIn: 1.2, faceIn: 0 });
 
   const oneShot = (n: 'Interact' | 'Wave') => {
     const a = actions[n];
@@ -162,7 +165,7 @@ export function Player({ quality }: { quality: Quality }) {
     s.oneShot = Math.max(0, s.oneShot - dt);
     if (s.oneShot > 0 && s.oneShot < 0.25) for (const n of ['Interact', 'Wave'] as const) if (actions[n].isRunning()) actions[n].setEffectiveWeight(s.oneShot / 0.25);
     if (s.oneShot === 0 || v > 1) for (const n of ['Interact', 'Wave'] as const) if (actions[n].getEffectiveWeight() > 0) { actions[n].setEffectiveWeight(0); actions[n].stop(); }
-    const run = THREE.MathUtils.smoothstep(v, WALK + 0.3, RUN * 0.72);
+    const run = THREE.MathUtils.smoothstep(v, WALK + 0.25, RUN * 0.62);
     const walk = THREE.MathUtils.smoothstep(v, 0.15, 1.3) * (1 - run);
     const busy = s.oneShot > 0 ? Math.min(1, s.oneShot / 0.25) : 0;
     const target = { Run: run, Walk: walk, Turn: turning * (1 - walk - run) * (1 - busy), Idle: 0 };
@@ -172,13 +175,16 @@ export function Player({ quality }: { quality: Quality }) {
       s.w[n] += (target[n] - s.w[n]) * b;
       actions[n].setEffectiveWeight(s.w[n]);
     }
-    actions.Walk.setEffectiveTimeScale(Math.max(0.5, v / 1.15));
-    actions.Run.setEffectiveTimeScale(Math.max(0.6, v / 4));
+    // one shared step phase, driven by the distance covered: planted feet stay put, and walk and run blend in step
+    s.phase = (s.phase + (Math.max(v, 0.25) * dt) / THREE.MathUtils.lerp(WALK_STRIDE, RUN_STRIDE, run)) % 1;
+    for (const n of ['Walk', 'Run'] as const) {
+      actions[n].setEffectiveTimeScale(0);
+      actions[n].time = s.phase * actions[n].getClip().duration;
+    }
     mixer.update(g.reducedMotion && g.phase === 'menu' ? dt * 0.25 : dt);
 
     if (v > 0.8) {
-      const lead = run > 0.5 ? actions.Run : actions.Walk;
-      const p = Math.floor((lead.time / lead.getClip().duration) * 2);
+      const p = Math.floor(s.phase * 2);
       if (p !== s.stepPhase) { s.stepPhase = p; sfx.step(run > 0.5); }
     }
 

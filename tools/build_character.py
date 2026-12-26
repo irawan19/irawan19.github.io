@@ -89,26 +89,63 @@ def lowest(P):
     return lo
 def bump(p, c, w): d = (p - c + np.pi) % (2 * np.pi) - np.pi; return np.exp(-(d / w) ** 2)
 pi = np.pi
+# Gait: the foot path is authored on the ground and the leg follows by inverse kinematics, so a planted foot stays planted.
+# Strides are metres in the scene (the model is drawn at WORLD scale) and must match Player.tsx.
+WORLD, WALK_STRIDE, RUN_STRIDE = 1.5, 1.18, 2.50
+HEEL, BALL, ANK = at(0, -.950, -.080)[1:], at(0, -.950, .125)[1:], at(0, -.855, .02)[1:]
+def keys(p, ks):
+    """periodic smooth curve through (phase, value) pairs"""
+    from scipy.interpolate import PchipInterpolator
+    x = np.array([k[0] for k in ks]); y = np.array([k[1] for k in ks], float); x = np.r_[x[-2:] - 1, x, x[:2] + 1]; y = np.r_[y[-2:], y, y[:2]]
+    return float(PchipInterpolator(x, y)(p))
+def planted(pitch):
+    """ankle (height, forward) of a foot on the ground, rolling over the heel (toe up, pitch < 0) or the ball (toe down)"""
+    c = HEEL if pitch < 0 else BALL; a = pitch * D; d = ANK - c
+    return np.array([c[0] + d[0] * np.cos(a) - d[1] * np.sin(a), c[1] + d[0] * np.sin(a) + d[1] * np.cos(a)])
+def ankle(p, duty, stride, pitch, lift, front, soft):
+    L = stride / WORLD
+    if p <= duty: q = planted(pitch(p)); q[1] += front - L * p; return q
+    a, b = ankle(duty, duty, stride, pitch, lift, front, soft), ankle(0, duty, stride, pitch, lift, front, soft); t = (p - duty) / (1 - duty); m = -L * (1 - duty) * soft
+    z = (2*t**3 - 3*t*t + 1) * a[1] + (t**3 - 2*t*t + t) * m + (3*t*t - 2*t**3) * b[1] + (t**3 - t*t) * m
+    return np.array([a[0] + (b[0] - a[0]) * sm(0, 1, np.array(t)) + lift(t), z])
+def solve(P, k, target, pitch, hip, track, knee_min):
+    """hip and knee angles that bring the ankle to the target; the sole keeps its own angle to the ground, whatever the hips do"""
+    from scipy.optimize import least_squares
+    s = 1 if k == 'L' else -1; target = np.r_[s * track, target]
+    def fk(v):
+        Q = {}; leg(Q, k, v[0], v[1], 0, v[2]); R, o = qmat(P['hips']), hip
+        for b in ('leg', 'shin', 'foot'): o = o + R @ (J[b + k][1] - J[J[b + k][0]][1]).astype(float); R = R @ qmat(Q[b + k])
+        return o
+    r = least_squares(lambda v: np.r_[(fk(v) - target) * 100, .02 * (v[1] - 20) / 60], [10, 30, 0], bounds=([-75, knee_min, -30], [100, 140, 30]))
+    leg(P, k, *r.x[:2], 0, r.x[2]); q = qm(P['hips'], qm(P['leg' + k], P['shin' + k])); P['foot' + k] = qm(q * [-1, -1, -1, 1], qx(pitch * D))
+    return np.linalg.norm(fk(r.x) - target)
+MISS = {}
+def gait(name, u, duty, stride, pitch, lift, front, soft, P, hip, track, knee_min):
+    for k, o in (('L', 0), ('R', .5)):
+        p = (u + o) % 1; e = solve(P, k, ankle(p, duty, stride, pitch, lift, front, soft), pitch(p), hip, track, knee_min); MISS[name] = max(MISS.get(name, 0), e if p <= duty else 0)
+    b = J['hips'][1]; return P, (hip[0] - b[0], hip[2] - b[2]), 0, hip[1] - b[1]
 def walk(u):
-    P = {}; ph = u * 2 * pi
+    P = {}; ph = u * 2 * pi; c = np.cos(ph); st = np.cos(ph - .3 * 2 * pi)  # st: +1 when the left leg carries the weight
+    P['hips'] = qm(qy(-7 * D * c), qm(qz(2.6 * D * st), qx(2 * D)))
+    P['spine'] = qm(qy(6 * D * c), qm(qz(-2.2 * D * st), qx(1.5 * D))); P['chest'] = qm(qy(8 * D * np.cos(ph - .15)), qz(-1.4 * D * st))
+    P['neck'] = qy(-3 * D * c); P['head'] = qm(qy(-4 * D * c), qm(qz(.8 * D * st), qx((-3 + .9 * np.cos(2 * ph)) * D)))
     for k, o in (('L', 0), ('R', pi)):
-        p = (ph + o) % (2 * pi)
-        leg(P, k, 4 + 27 * np.cos(p), 5 + 56 * bump(p, 1.42 * pi, .95) + 11 * bump(p, .32 * pi, .6),
-            -16 * bump(p, 0, .38) + 34 * bump(p, 1.08 * pi, .62) - 4 * bump(p, 1.7 * pi, .5), out=.5)
-        arm(P, k, swing=-20 * np.cos(p) + 2, out=20, flex=22 + 9 * -np.cos(p), twist=-10)
-    P['hips'] = qm(qy(-6 * D * np.cos(ph)), qz(2.6 * D * np.sin(ph))); P['spine'] = qm(qy(5 * D * np.cos(ph)), qx(2.5 * D))
-    P['chest'] = qm(qy(6 * D * np.cos(ph)), qz(-2.2 * D * np.sin(ph))); P['head'] = qm(qy(-4 * D * np.cos(ph)), qx(-1.5 * D))
-    return P, (.010 * np.sin(ph), 0), 0
+        q = np.cos(ph + o - .22); arm(P, k, swing=3 - 27 * q, out=15, flex=24 - 13 * np.cos(ph + o - .5), twist=-12, clav=0)
+    pitch = lambda p: keys(p, [(0, -20), (.09, 0), (.32, 0), (.46, 12), (.58, 42), (.66, 52), (.82, 12), (.93, -18)])
+    lift = lambda t: .034 * np.sin(pi * t) ** 1.2 * (1 - .35 * t)
+    b = J['hips'][1].astype(float); hip = b + [.016 * st, -.034 - .011 * np.cos(4 * pi * (u - .05)), 0]
+    return gait('Walk', u, .58, WALK_STRIDE, pitch, lift, .58 * WALK_STRIDE / WORLD * .5 + .012, .75, P, hip, .092, 3)
 def run(u):
-    P = {}; ph = u * 2 * pi
+    P = {}; ph = u * 2 * pi; c = np.cos(ph - .15); st = np.cos(ph - .15 * 2 * pi)
+    P['hips'] = qm(qy(-10 * D * c), qm(qz(2.5 * D * st), qx(8 * D)))
+    P['spine'] = qm(qy(9 * D * c), qx(6 * D)); P['chest'] = qm(qy(13 * D * c), qm(qz(-2 * D * st), qx(3 * D)))
+    P['neck'] = qm(qy(-6 * D * c), qx(-4 * D)); P['head'] = qm(qy(-6 * D * c), qx((-10 + 1.5 * np.cos(2 * ph - 1.9)) * D))
     for k, o in (('L', 0), ('R', pi)):
-        p = (ph + o) % (2 * pi)
-        leg(P, k, 14 + 41 * np.cos(p - .12), 16 + 92 * bump(p, 1.46 * pi, 1.05) + 20 * bump(p, .28 * pi, .6),
-            -6 * bump(p, .05, .4) + 48 * bump(p, 1.02 * pi, .75) + 14 * bump(p, 1.5 * pi, .7), out=0)
-        arm(P, k, swing=-42 * np.cos(p) - 2, out=24, flex=80 - 14 * np.cos(p), twist=-20)
-    P['hips'] = qm(qy(-9 * D * np.cos(ph)), qx(7 * D)); P['spine'] = qm(qy(8 * D * np.cos(ph)), qx(6 * D))
-    P['chest'] = qm(qy(10 * D * np.cos(ph)), qx(4 * D)); P['head'] = qm(qy(-9 * D * np.cos(ph)), qx(-14 * D))
-    return P, (.004 * np.sin(ph), 0), .038 * abs(np.sin(ph + .55)) ** 1.6
+        q = np.cos(ph + o - .3); arm(P, k, swing=-4 - 44 * q, out=20, flex=88 - 16 * q, twist=-2, clav=0)
+    pitch = lambda p: keys(p, [(0, -5), (.05, 0), (.11, 3), (.19, 24), (.27, 52), (.42, 88), (.55, 78), (.72, 24), (.90, -8)])
+    lift = lambda t: .150 * np.sin(pi * t ** .80) ** 1.5
+    b = J['hips'][1].astype(float); hip = b + [.007 * st, -.046 - .022 * np.cos(4 * pi * (u - .125)), 0]
+    return gait('Run', u, .27, RUN_STRIDE, pitch, lift, .27 * RUN_STRIDE / WORLD * .5 + .004, .42, P, hip, .080, 8)
 def stand(P, b=0, sh=0):
     leg(P, 'L', 3 + sh, 6, 0, out=4.5); leg(P, 'R', -1 - sh, 4, 0, out=5.5)
     for k in 'LR': arm(P, k, swing=1.5 + 1.2 * b, out=20 + 1.5 * b, flex=17 + 2 * b, twist=-14, clav=1.0 * b)
@@ -135,7 +172,7 @@ def wave(u):
     P['armR'] = qm(qx(-(1.5 + 12 * k) * D), qz((34 - 70 * k) * D)); P['foreR'] = qm(qz(-(66 + 20 * w) * k * D), qa((np.cos(A), s * np.sin(A), 0), -(17 * (1 - k) + 8) * D))
     P['handR'] = qz(-10 * w * k * D); P['chest'] = qz(3 * D * k); P['head'] = qm(qz(-5 * D * k), qy(-6 * D * k))
     return P, (0, 0), 0
-CLIPS = [('Idle', idle, 6.0, 49), ('Walk', walk, 1.0, 33), ('Run', run, .68, 33), ('Turn', turn, .7, 21), ('Interact', interact, 1.3, 27), ('Wave', wave, 2.4, 49)]
+CLIPS = [('Idle', idle, 6.0, 49), ('Walk', walk, 1.0, 41), ('Run', run, 1.0, 41), ('Turn', turn, .7, 21), ('Interact', interact, 1.3, 27), ('Wave', wave, 2.4, 49)]
 
 # ---------------------------------------------------------------- glb writer
 def webp(a, size, q):
@@ -187,9 +224,10 @@ def main():
                 if q[i] @ q[i - 1] < 0: q[i] *= -1
             if np.abs(q - V(0, 0, 0, 1)).max() < 1e-5: continue
             S.append({'input': ti, 'output': add(q, 5126, 'VEC4')}); C.append({'sampler': len(S) - 1, 'target': {'node': BI[b], 'path': 'rotation'}})
-        base = J['hips'][1]; tr = np.array([[base[0] + p[1][0], base[1] - lowest(p[0]) + p[2], base[2]] for p in ps], np.float32)
+        base = J['hips'][1]; tr = np.array([[base[0] + p[1][0], base[1] + (p[3] if len(p) > 3 else p[2] - lowest(p[0])), base[2] + (p[1][1] if len(p) > 3 else 0)] for p in ps], np.float32)
         S.append({'input': ti, 'output': add(tr, 5126, 'VEC3')}); C.append({'sampler': len(S) - 1, 'target': {'node': 0, 'path': 'translation'}})
         anims.append({'name': name, 'samplers': S, 'channels': C})
+    print('worst foot miss, model units', {k: round(v, 4) for k, v in MISS.items()})
     gltf = {'asset': {'version': '2.0', 'generator': 'tools/build_character.py'}, 'scene': 0, 'scenes': [{'nodes': [len(BONES) + 1]}], 'nodes': nodes,
             'meshes': [{'name': 'Irawan', 'primitives': prims}],
             'materials': [{'name': 'avatar', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicRoughnessTexture': {'index': 2}, 'metallicFactor': 0, 'roughnessFactor': 1}, 'emissiveTexture': {'index': 1}, 'emissiveFactor': [1, 1, 1]}],
@@ -203,4 +241,4 @@ def main():
     with open(OUT, 'wb') as fh:
         fh.write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(buf)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(buf), 0x004E4942) + bytes(buf))
     print(os.path.getsize(OUT) // 1024, 'KB')
-main()
+if __name__ == '__main__': main()
